@@ -362,7 +362,9 @@ const fmtFH = s => { if (!s) return '—'; const d = new Date(s); return isNaN(d
 const diasHasta = s => { if (!/^\d{4}-\d{2}-\d{2}/.test(s || '')) return null; return Math.round((new Date(s.slice(0, 10) + 'T00:00:00') - new Date(hoyISO() + 'T00:00:00')) / 86400000); };
 const finMes = ym => { const m = String(ym || '').match(/^(\d{4})-(\d{2})$/); if (!m) return ym || ''; const d = new Date(+m[1], +m[2], 0); return `${m[1]}-${m[2]}-${String(d.getDate()).padStart(2, '0')}`; };
 function toast(m, ms) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', ms || 2600); }
-const esSup = () => S.ses && S.ses.rol === 'Supervisor';
+const esSup = () => S.ses && (S.ses.rol === 'Supervisor' || S.ses.rol === 'Administrador');
+const esAdmin = () => S.ses && S.ses.rol === 'Administrador';
+const respDe = r => String(r.responsable || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
 const esProv = () => S.ses && S.ses.rol === 'Proveedor';
 const activos = () => S.padron.filter(e => e.estado !== 'Baja');
 const tipoTxt = e => e.equipo && e.equipo !== 'Extintor' ? e.equipo : `${e.agente || ''} ${e.clase || ''} ${e.capacidad || ''}${/^\d+([,.]\d+)?$/.test(e.capacidad || '') ? ' kg' : ''}`.trim();
@@ -385,11 +387,100 @@ async function api(accion, datos, ms) {
 /* ═══════════════════════ Estado de relevamiento ═══════════════════════ */
 function relevados() {
   const m = new Map(), add = (id, o) => { id = String(id); if (!m.has(id)) m.set(id, []); if (!m.get(id).some(x => x.uid === o.uid)) m.get(id).push(o); };
-  if (S.panel && S.panel.campana === S.campana) S.panel.relevamientos.forEach(r => { if (r.estado !== 'Descartado' && r.estado !== 'Auditoría') add(r.id, { uid: r.uid, relevador: r.relevador, fecha: r.fecha, resultado: r.resultado, origen: 'servidor' }); });
+  if (S.panel && S.panel.campana === S.campana) S.panel.relevamientos.forEach(r => { if (r.estado !== 'Descartado' && r.estado !== 'Anulado' && r.estado !== 'Auditoría') add(r.id, { uid: r.uid, relevador: r.relevador, fecha: r.fecha, resultado: r.resultado, origen: 'servidor' }); });
   S.hist.concat(S.cola).forEach(r => { if (r.tipo === 'relevamiento' && !r.auditoria && r.campana === S.campana && r.estadoLocal !== 'rechazado') add(r.extintorId, { uid: r.uid, relevador: r.usuario, fecha: r.fecha, resultado: r.resultado, origen: S.cola.includes(r) ? 'pendiente' : 'enviado' }); });
   return m;
 }
 const chipRes = res => res === 'Apto' ? 'v' : res === 'No apto' ? 'r' : 'a';
+
+
+/* ═══════════════════════ Administración ═══════════════════════
+   Solo rol Administrador. Trabaja en línea: cada cambio se guarda directo en la planilla. */
+async function cargarAdmin() {
+  S.admCargando = true; S.admError = null; render();
+  try { S.adm = await api('admin', { op: 'datos' }); } catch (e) { S.admError = e.servidor ? e.message : 'La administración necesita conexión a internet.'; }
+  S.admCargando = false; if (S.vista === 'adm') render();
+}
+async function accionAdmin(datos, btn, ms) {
+  if (!navigator.onLine) { toast('Sin conexión: la administración necesita internet', 4000); return false; }
+  try {
+    if (btn) btn.disabled = true;
+    const r = await api('admin', datos, ms);
+    if (r.usuarios) S.adm = r;
+    toast(r.mensaje || 'Guardado', r.mensaje ? 5000 : 2600); render(); return true;
+  } catch (e) { toast(e.servidor ? e.message : 'No se pudo conectar', 5000); if (btn) btn.disabled = false; return false; }
+}
+function vAdmin() {
+  const sub = S.admSub || 'usuarios';
+  const tabs = `<div class="tabs">${[['usuarios', 'Usuarios'], ['rondas', 'Rondas'], ['general', 'Campaña y ajustes']].map(([k, t]) => `<button data-adm="${k}" class="${sub === k ? 'act' : ''}">${t}</button>`).join('')}</div>`;
+  if (S.admCargando && !S.adm) return volver('mas') + tabs + '<p class="muted">Cargando…</p>';
+  if (S.admError) return volver('mas') + tabs + `<div class="aviso a">${esc(S.admError)}</div><button class="btn blk" data-act="admRecargar">Reintentar</button>`;
+  if (!S.adm) return volver('mas') + tabs + '<button class="btn blk" data-act="admRecargar">Cargar</button>';
+  return volver('mas') + tabs + ({ usuarios: admUsuarios, rondas: admRondas, general: admGeneral }[sub])();
+}
+function admUsuarios() {
+  const A = S.adm, ROLES = ['Relevador', 'Supervisor', 'Proveedor', 'Administrador'];
+  if (S.admUsr !== null && S.admUsr !== undefined) {
+    const u = A.usuarios.find(x => x.nombre === S.admUsr) || { nombre: '', rol: 'Relevador', pin: '', activo: true };
+    return `<div class="card"><h2>${S.admUsr ? 'Editar usuario' : 'Nuevo usuario'}</h2>
+     <label>Nombre *</label><input id="u_nom" value="${esc(u.nombre)}" placeholder="Como figura en los registros">
+     <label>Rol</label><select id="u_rol">${ROLES.map(r => `<option ${r === u.rol ? 'selected' : ''}>${r}</option>`).join('')}</select>
+     <label>PIN * (4 a 8 números)</label><input id="u_pin" inputmode="numeric" value="${esc(u.pin)}">
+     <label>Activo</label><select id="u_act"><option ${u.activo ? 'selected' : ''}>SI</option><option ${u.activo ? '' : 'selected'}>NO</option></select>
+     <p class="muted">Si cambiás el nombre, el rol o lo pasás a NO, esa persona tiene que volver a ingresar (o queda afuera). Lo que ya relevó no se modifica.</p>
+     <div class="fila"><button class="btn pri" data-act="guardarUsuario">Guardar</button><button class="btn" data-act="admVolver">Cancelar</button></div></div>`;
+  }
+  const orden = { Administrador: 0, Supervisor: 1, Relevador: 2, Proveedor: 3 };
+  return `<button class="btn pri blk" data-usr="">+ Nuevo usuario</button><p></p><ul class="lista">${A.usuarios.slice().sort((a, b) => (b.activo - a.activo) || orden[a.rol] - orden[b.rol] || a.nombre.localeCompare(b.nombre, 'es')).map(u => `<li data-usr="${esc(u.nombre)}"><div class="t"><b>${esc(u.nombre)}</b><small>${esc(u.rol)}</small></div><span class="chip ${u.activo ? 'v' : 'g'}">${u.activo ? 'Activo' : 'Inactivo'}</span></li>`).join('')}</ul>`;
+}
+function admRondas() {
+  const A = S.adm, porSector = new Map(A.rondas.map(r => [r.sector, r]));
+  const sectores = [...new Set(A.rondas.map(r => r.sector).concat(activos().map(e => e.sector).filter(Boolean)))].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+  const est = new Map(estadoRondas().map(r => [r.sector, r]));
+  if (S.admRon) {
+    const r = porSector.get(S.admRon) || { responsable: '', frecuencia: 30, notas: '' }, act = respDe(r);
+    const us = A.usuarios.filter(u => u.activo && u.rol !== 'Administrador' || act.includes(u.nombre.toLowerCase()));
+    return `<div class="card"><h2>${esc(S.admRon)}</h2><p class="muted">${activos().filter(e => e.sector === S.admRon).length} puestos en este sector.</p>
+     <label>Responsables (podés marcar más de uno)</label>${us.map(u => `<label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" class="r_resp" value="${esc(u.nombre)}" ${act.includes(u.nombre.toLowerCase()) ? 'checked' : ''} style="width:auto;min-height:0"> ${esc(u.nombre)} <small class="muted">${esc(u.rol)}</small></label>`).join('') || '<p class="muted">No hay usuarios activos.</p>'}
+     <label>Frecuencia (días)</label><input id="r_frec" type="number" min="1" max="730" value="${esc(r.frecuencia)}">
+     <label>Notas</label><input id="r_notas" value="${esc(r.notas || '')}" placeholder="Opcional">
+     <p></p><div class="fila"><button class="btn pri" data-act="guardarRonda">Guardar</button><button class="btn" data-act="admVolver">Cancelar</button></div></div>`;
+  }
+  return `<p class="muted">Tocá un sector para asignar responsables y frecuencia.</p><ul class="lista">${sectores.map(sc => { const r = porSector.get(sc), e = est.get(sc);
+    return `<li data-ron="${esc(sc)}"><div class="t"><b>${esc(sc)}</b><small>${r && r.responsable ? esc(r.responsable) : '<span style="color:var(--rojo)">Sin responsable</span>'}${r ? ' · cada ' + r.frecuencia + ' días' : ' · sin ronda'}</small></div>${e ? `<span class="chip ${{ 'Al día': 'v', 'Por vencer': 'a', 'Vencida': 'r' }[e.estado] || 'g'}">${esc(e.estado)}</span>` : ''}</li>`; }).join('')}</ul>`;
+}
+const NOMBRES_CFG = { MAIL_DESTINATARIOS: 'Mails del resumen semanal e informe', MAIL_PROVEEDOR: 'Mail del proveedor', MAIL_INFORME: 'Copias del informe mensual', DIAS_AVISO: 'Días de aviso de vencimiento', DIAS_RECARGA: 'Días máximos en recarga', FOTOS_PUBLICAS: 'Fotos visibles con el link (SI/NO)', MUESTRA_CONTROL_CRUZADO: 'Control cruzado (% de la muestra)', RESPALDOS_A_GUARDAR: 'Copias de seguridad a conservar' };
+function admGeneral() {
+  const A = S.adm, sug = hoyISO().slice(0, 7);
+  return `<div class="card"><h2>Campaña</h2><p>Activa: <b>${esc(A.campana || '—')}</b></p>
+    <label>Nueva campaña</label><input id="c_nom" value="${esc(A.campana === sug ? '' : sug)}" placeholder="Ej. ${sug}">
+    <p class="muted">Abrir una campaña pone el avance de todos en cero. No borra relevamientos, no conformidades ni recargas, y las rondas siguen igual.</p>
+    <button class="btn pri blk" data-act="nuevaCampana">Abrir campaña</button></div>
+   <div class="card"><h2>Ajustes</h2>${A.config.map(c => `<label>${esc(NOMBRES_CFG[c.clave] || c.clave)}</label><div class="fila"><input id="cfg_${esc(c.clave)}" value="${esc(c.valor)}" style="flex:3"><button class="btn" style="flex:1" data-cfg="${esc(c.clave)}">Guardar</button></div><p class="muted" style="margin-top:2px">${esc(c.desc)}</p>`).join('')}</div>
+   <div class="card"><h2>Ejecutar ahora</h2><div class="fila"><button class="btn" data-tarea="resumen">Enviar resumen por mail</button><button class="btn" data-tarea="informe">Generar informe mensual</button><button class="btn" data-tarea="copia">Copia de seguridad</button></div><p class="muted">Las tareas automáticas (lunes y día 1) se activan o desactivan desde la planilla.</p></div>`;
+}
+const CAMPOS_EDIT = [['equipo', 'Tipo de equipo'], ['edificio', 'Edificio'], ['area', 'Área'], ['piso', 'Piso'], ['sector', 'Sector'], ['ubicacion', 'Ubicación'], ['serie', 'N° de cilindro / serie'], ['agente', 'Agente'], ['clase', 'Clase'], ['capacidad', 'Capacidad'], ['vencCarga', 'Venc. carga', 'month'], ['vencPH', 'Venc. PH', 'month'], ['fabricacion', 'Año fabricación'], ['vidaUtil', 'Vida útil (año)'], ['tarjeta', 'N° de tarjeta'], ['proveedor', 'Proveedor'], ['obsProveedor', 'Observaciones del proveedor']];
+function vEditar() {
+  const e = buscarEq(S.ficha); if (!e) return volver('ficha') + '<p>No encontrado.</p>';
+  return volver('ficha') + `<div class="card"><h2>Corregir N° ${esc(e.id)}</h2><p class="muted">Cambiá solo lo que esté mal. Cada cambio queda registrado con el valor anterior, tu nombre y el motivo.</p>
+   ${CAMPOS_EDIT.map(([k, t, tipo]) => k === 'equipo' ? `<label>${t}</label><select id="e_${k}">${EQUIPOS.map(x => `<option ${x === (e.equipo || 'Extintor') ? 'selected' : ''}>${x}</option>`).join('')}</select>`
+     : `<label>${t}</label><input id="e_${k}" ${tipo ? `type="${tipo}"` : ''} value="${esc(tipo ? String(e[k] || '').slice(0, 7) : e[k] || '')}">`).join('')}
+   <label>Motivo de la corrección *</label><input id="e_motivo" placeholder="Ej. error de tipeo en el padrón original">
+   <p></p><button class="btn pri blk" data-act="guardarEdicion">Guardar corrección</button></div>`;
+}
+async function guardarEdicion(btn) {
+  const e = buscarEq(S.ficha), cambios = {}, motivo = $('#e_motivo').value.trim();
+  CAMPOS_EDIT.forEach(([k, , tipo]) => { const v = $('#e_' + k).value.trim(), ant = tipo ? String(e[k] || '').slice(0, 7) : String(e[k] || ''); if (v !== ant) cambios[k] = tipo ? finMes(v) : v; });
+  if (!Object.keys(cambios).length) return toast('No cambiaste ningún dato');
+  if (!motivo) return toast('Escribí el motivo de la corrección');
+  if (!navigator.onLine) return toast('Sin conexión: la corrección necesita internet', 4000);
+  try {
+    btn.disabled = true;
+    const r = await api('admin', { op: 'editarEquipo', id: e.id, cambios, motivo });
+    const i = S.padron.findIndex(x => String(x.id) === String(e.id)); if (i >= 0) S.padron[i] = r.extintor; await DB.set('padron', S.padron);
+    toast('Corregido: ' + r.detalle.length + ' dato' + (r.detalle.length > 1 ? 's' : ''), 3500); S.vista = 'ficha'; render();
+  } catch (x) { btn.disabled = false; toast(x.servidor ? x.message : 'No se pudo conectar', 5000); }
+}
 
 /* ═══════════════════════ Arranque ═══════════════════════ */
 async function iniciar() {
@@ -480,7 +571,7 @@ async function encolar(reg, msj) {
 
 /* ═══════════════════════ Render ═══════════════════════ */
 function render() {
-  const nav = { form: 'relevar', ficha: 'relevar', retiro: 'relevar', devolucion: 'relevar', historial: 'relevar' }[S.vista] || S.vista;
+  const nav = { form: 'relevar', ficha: 'relevar', retiro: 'relevar', devolucion: 'relevar', historial: 'relevar', editar: 'relevar', adm: 'mas' }[S.vista] || S.vista;
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('act', b.dataset.nav === nav));
   $('#nav').style.display = S.cfg && S.ses ? 'flex' : 'none';
   $('#syncbtn').style.display = S.cfg && S.ses ? '' : 'none';
@@ -488,7 +579,7 @@ function render() {
   if (!S.cfg) return $('#main').innerHTML = vConfig();
   if (!S.ses) { $('#main').innerHTML = vLogin(); cargarUsuarios(); return; }
   $('#titulo').textContent = 'Relevamiento' + (S.campana ? ' · ' + S.campana : '');
-  const v = { relevar: vRelevar, ficha: vFicha, form: vForm, retiro: vRetiro, devolucion: vDevolucion, historial: vHistorial, plano: vPlano, panel: vPanel, mas: vMas, alta: vAlta, baja: vBaja, etiquetas: vEtiquetas, informe: vInforme, mios: vMios }[S.vista] || vRelevar;
+  const v = { relevar: vRelevar, ficha: vFicha, form: vForm, retiro: vRetiro, devolucion: vDevolucion, historial: vHistorial, plano: vPlano, panel: vPanel, mas: vMas, alta: vAlta, baja: vBaja, etiquetas: vEtiquetas, informe: vInforme, mios: vMios, adm: vAdmin, editar: vEditar }[S.vista] || vRelevar;
   const pv = $('#pv'), prev = pv ? [pv.scrollLeft, pv.scrollTop] : null;
   $('#main').innerHTML = v();
   if (S.vista === 'plano') ajustarPlano(prev);
@@ -509,7 +600,7 @@ async function cargarUsuarios() {
 }
 
 // ── Rondas
-const misSectores = () => (S.rondas || []).filter(r => S.ses && r.responsable.toLowerCase() === S.ses.nombre.toLowerCase()).map(r => r.sector);
+const misSectores = () => (S.rondas || []).filter(r => S.ses && respDe(r).includes(S.ses.nombre.toLowerCase())).map(r => r.sector);
 function estadoRondas() {
   const hoy = hoyISO(), ult = {};
   S.padron.forEach(e => { if (e.ultimoControl) ult[e.id] = e.ultimoControl.slice(0, 10); });
@@ -530,10 +621,10 @@ function estadoRondas() {
 }
 function pRondas() {
   const l = estadoRondas();
-  if (!l.length) return '<div class="aviso a">Todavía no hay rondas cargadas. Se configuran en la hoja <b>Rondas</b> de la planilla (sector, responsable y frecuencia en días).</div>';
+  if (!l.length) return '<div class="aviso a">Todavía no hay rondas cargadas. Las asigna el administrador desde Más → Administración, o en la hoja <b>Rondas</b> de la planilla.</div>';
   const ch = { 'Al día': 'v', 'Por vencer': 'a', 'Vencida': 'r', 'Sin iniciar': 'g', 'Sin puestos': 'g' };
   const orden = { 'Vencida': 0, 'Por vencer': 1, 'Sin iniciar': 2, 'Al día': 3, 'Sin puestos': 4 };
-  const vis = esProv() ? l.filter(r => r.responsable.toLowerCase() === S.ses.nombre.toLowerCase()) : l;
+  const vis = esProv() ? l.filter(r => respDe(r).includes(S.ses.nombre.toLowerCase())) : l;
   return `<p class="muted">Un puesto está al día si tuvo un control dentro de la frecuencia de su sector.</p><ul class="lista">${vis.sort((a, b) => orden[a.estado] - orden[b.estado] || a.sector.localeCompare(b.sector, 'es', { numeric: true })).map(r => `<li data-sector="${esc(r.sector)}"><div class="t"><b>${esc(r.sector)}</b><small>${esc(r.responsable || 'Sin responsable asignado')} · cada ${r.frecuencia} días</small><small>${r.alDia} de ${r.total} al día${r.proximo ? ' · próxima: ' + fmtF(r.proximo) : ''}</small><div class="barra"><i style="width:${r.total ? Math.round(r.alDia * 100 / r.total) : 0}%"></i></div></div><span class="chip ${ch[r.estado]}">${r.estado}</span></li>`).join('') || '<p class="muted">No tenés sectores asignados.</p>'}</ul>`;
 }
 
@@ -599,6 +690,7 @@ function vFicha() {
   <button class="btn pri blk" data-act="relevar">Relevar ahora</button><p></p>
   ${ext ? (e.estado === 'En recarga' ? `<button class="btn blk" data-go="devolucion">Registrar devolución de recarga</button>` : `<button class="btn blk" data-go="retiro">Retiro a recarga / PH</button>`) + '<p></p>' : ''}
   <div class="fila"><button class="btn" data-act="verPlano">Ver en plano</button><button class="btn" data-act="historial">Ver historial</button></div><p></p>
+  ${esAdmin() ? `<button class="btn blk" data-go="editar">Corregir datos del equipo</button><p></p>` : ''}
   ${esSup() ? `<button class="btn blk" data-act="bajaDesdeFicha">Dar de baja</button>` : ''}`;
 }
 
@@ -716,11 +808,12 @@ function vHistorial() {
   if (H.error) return volver('ficha') + `<div class="aviso a">${esc(H.error)}</div>`;
   const sec = (t, l, f) => `<div class="card"><h2>${t} (${l.length})</h2>${l.map(f).join('') || '<p class="muted">Sin registros.</p>'}</div>`;
   return volver('ficha') + `<h2 style="margin:4px 0 12px">Historial N° ${esc(e.id)}</h2>` +
-    sec('Controles', H.relevamientos, r => `<div class="item"><b>${fmtFH(r.fecha)}</b> · ${esc(r.relevador)} <span class="chip ${chipRes(r.resultado)}">${esc(r.resultado)}</span>${r.estado === 'Descartado' ? ' <span class="chip g">descartado</span>' : ''}
-      <div class="muted">Campaña ${esc(r.campana)}${r.noCumple.length ? ' · No cumple: ' + esc(r.noCumple.join(', ')) : ''}${r.obs ? ' · ' + esc(r.obs) : ''}</div>${r.foto ? `<a href="${esc(r.foto)}" target="_blank" rel="noopener">Ver foto</a>` : ''}</div>`) +
+    sec('Controles', H.relevamientos, r => `<div class="item"><b>${fmtFH(r.fecha)}</b> · ${esc(r.relevador)} <span class="chip ${chipRes(r.resultado)}">${esc(r.resultado)}</span>${r.estado === 'Descartado' ? ' <span class="chip g">descartado</span>' : ''}${r.estado === 'Anulado' ? ' <span class="chip g">anulado</span>' : ''}
+      <div class="muted">Campaña ${esc(r.campana)}${r.noCumple.length ? ' · No cumple: ' + esc(r.noCumple.join(', ')) : ''}${r.obs ? ' · ' + esc(r.obs) : ''}</div>${r.foto ? `<a href="${esc(r.foto)}" target="_blank" rel="noopener">Ver foto</a>` : ''}
+      ${esAdmin() && !['Anulado', 'Descartado', 'Auditoría'].includes(r.estado) ? (S.anular === r.uid ? `<label>Motivo de la anulación *</label><input id="an_mot" placeholder="Ej. se relevó el equipo equivocado"><div class="fila" style="margin-top:6px"><button class="btn pri" data-act="confirmarAnular">Anular control</button><button class="btn" data-act="cancelarAnular">Cancelar</button></div>` : `<div style="margin-top:6px"><button class="btn" data-act="anular" data-uid="${esc(r.uid)}">Anular este control</button></div>`) : ''}</div>`) +
     sec('No conformidades', H.nc, n => `<div class="item"><b>${esc(n.nc)}</b> · ${esc(n.item)} <span class="chip ${n.estado === 'Abierta' ? 'r' : 'v'}">${esc(n.estado)}</span><div class="muted">${fmtF(n.fecha)}${n.accion ? ' · Acción: ' + esc(n.accion) : ''}</div></div>`) +
     sec('Recargas', H.recargas, r => `<div class="item"><b>${fmtF(r.retiro)}</b> · ${esc(r.motivo)} · cilindro ${esc(r.cilindro)} <span class="chip ${r.estado === 'Devuelto' ? 'v' : 'b'}">${esc(r.estado)}</span><div class="muted">${r.remito ? 'Remito ' + esc(r.remito) + ' · ' : ''}Provisorio: ${esc(r.provisorio || 'no')}${r.devolucion ? ' · Devuelto ' + fmtF(r.devolucion) + ' (cilindro ' + esc(r.devuelto) + ')' : ''}</div></div>`) +
-    sec('Altas y bajas', H.movimientos.filter(m => !/recarga/i.test(m.tipo)), m => `<div class="item"><b>${esc(m.tipo)}</b> · ${fmtF(m.fecha)} · ${esc(m.usuario)}<div class="muted">${esc(m.detalle)}</div></div>`);
+    sec('Altas, bajas y correcciones', H.movimientos.filter(m => !/recarga/i.test(m.tipo)), m => `<div class="item"><b>${esc(m.tipo)}</b> · ${fmtF(m.fecha)} · ${esc(m.usuario)}<div class="muted">${esc(m.detalle)}</div></div>`);
 }
 
 // ── Plano
@@ -987,6 +1080,7 @@ function vMas() {
   return `<div class="card"><h2>${esc(S.ses.nombre)}</h2><p class="muted">Rol: ${esc(S.ses.rol)} · Campaña: ${esc(S.campana || '—')}<br>Última sincronización: ${fmtFH(S.ultimaSync)}<br>Pendientes de enviar: ${S.cola.length - rech}${rech ? ` · <b style="color:var(--rojo)">Rechazados: ${rech}</b>` : ''}</p>
    <button class="btn blk" data-go="mios">Mis registros${rech ? ' ⚠' : ''}</button></div>
    ${esProv() ? '' : `<div class="card"><h2>Documentos</h2><div class="fila"><button class="btn" data-go="etiquetas">Etiquetas QR</button><button class="btn" data-go="informe">Informe</button></div><p class="muted">Para imprimir conviene abrir la app en la computadora (mismo link, en Chrome).</p></div>`}
+   ${esAdmin() ? `<div class="card"><h2>Administración</h2><div class="fila"><button class="btn" data-adm="usuarios">Usuarios</button><button class="btn" data-adm="rondas">Rondas</button><button class="btn" data-adm="general">Campaña y ajustes</button></div><p class="muted">Necesita conexión. Los cambios se guardan directo en la planilla.</p></div>` : ''}
    ${esSup() ? `<div class="card"><h2>Padrón (supervisor)</h2><div class="fila"><button class="btn" data-go="alta">Dar de alta</button><button class="btn" data-go="baja">Dar de baja</button></div></div>` : ''}
    <div class="card"><h2>Ajustes</h2><button class="btn blk" data-act="respaldo">Exportar respaldo (archivo)</button><p></p><button class="btn blk" data-act="actualizarApp">Buscar actualización de la app</button><p></p><button class="btn blk" data-act="salir">Cambiar de usuario</button></div>`;
 }
@@ -1081,7 +1175,7 @@ function imprimirInforme() {
   if (!S.panel) return toast('Primero sincronizá con conexión');
   const sec = $('#i_sec').value, est = $('#i_est').value.trim(), resp = $('#i_resp').value.trim(), conFotos = $('#i_fotos').checked;
   try { localStorage.setItem('inf_est', est); localStorage.setItem('inf_resp', resp); } catch (e) {}
-  const relS = new Map(); S.panel.relevamientos.filter(r => r.estado !== 'Descartado').forEach(r => relS.set(String(r.id), r));
+  const relS = new Map(); S.panel.relevamientos.filter(r => r.estado !== 'Descartado' && r.estado !== 'Anulado').forEach(r => relS.set(String(r.id), r));
   let ext = activos(); if (sec) ext = ext.filter(e => (e.sector || 'Sin sector') === sec);
   ext.sort((a, b) => (a.sector || '').localeCompare(b.sector || '', 'es', { numeric: true }) || ordenId(a, b));
   const ids = new Set(ext.map(e => String(e.id)));
@@ -1110,13 +1204,18 @@ function imprimirInforme() {
 const enEdicion = () => S.vista === 'form';
 document.addEventListener('click', async ev => {
   if (S.vista === 'plano' && ev.target.closest('#pvi')) { clickPlano(ev); return; }
-  const t = ev.target.closest('[data-act],[data-nav],[data-go],[data-sector],[data-ext],[data-item],[data-sub],[data-nc],[data-dup],[data-reint],[data-desc],[data-feq],[data-plano],[data-zoom],[data-audit],[data-zona]');
+  const t = ev.target.closest('[data-act],[data-nav],[data-go],[data-sector],[data-ext],[data-item],[data-sub],[data-nc],[data-dup],[data-reint],[data-desc],[data-feq],[data-plano],[data-zoom],[data-audit],[data-zona],[data-adm],[data-usr],[data-ron],[data-tarea],[data-cfg]');
   if (!t) return;
   if (t.dataset.plano) { S.planoSel = t.dataset.plano; S.zoom = 1; S.foco = null; S.ubicar = null; S.zona = null; render(); return; }
   if (t.dataset.zona !== undefined) { if (S.zona === t.dataset.zona) { S.zona = null; S.zoom = 1; render(); } else elegirZona(t.dataset.zona); return; }
   if (t.dataset.zoom !== undefined) { zoomPlano(Number(t.dataset.zoom)); return; }
   if (t.dataset.nav) { if (enEdicion() && !confirm('¿Salir sin guardar el relevamiento?')) return; S.F = null; S.vista = t.dataset.nav; if (t.dataset.nav === 'relevar') { S.sector = null; S.q = ''; } render(); scrollTo(0, 0); return; }
   if (t.dataset.go) { S.vista = t.dataset.go; render(); scrollTo(0, 0); return; }
+  if (t.dataset.adm) { S.admSub = t.dataset.adm; S.admUsr = null; S.admRon = null; S.vista = 'adm'; render(); scrollTo(0, 0); if (!S.adm) cargarAdmin(); return; }
+  if (t.dataset.usr !== undefined) { S.admUsr = t.dataset.usr; render(); scrollTo(0, 0); return; }
+  if (t.dataset.ron !== undefined) { S.admRon = t.dataset.ron; render(); scrollTo(0, 0); return; }
+  if (t.dataset.tarea) { await accionAdmin({ op: 'tarea', tarea: t.dataset.tarea }, t, 120000); return; }
+  if (t.dataset.cfg) { await accionAdmin({ op: 'config', param: t.dataset.cfg, valor: $('#cfg_' + t.dataset.cfg).value }, t); return; }
   if (t.dataset.feq !== undefined) { S.fEq = t.dataset.feq; render(); return; }
   if (t.dataset.item) { leerCamposForm(); S.F.items[t.dataset.item] = t.dataset.val; const y = scrollY; render(); scrollTo(0, y); return; }
   if (t.dataset.sub) { S.sub = t.dataset.sub; render(); return; }
@@ -1149,7 +1248,7 @@ document.addEventListener('click', async ev => {
     }
     case 'salir':
       if (S.cola.length && !confirm(`Hay ${S.cola.length} registros sin enviar en este teléfono. Quedan guardados y se envían cuando vuelvas a ingresar con el mismo usuario. ¿Continuar?`)) return;
-      S.ses = null; await DB.set('ses', null); await borrarPlanos(); render(); break;
+      S.ses = null; S.adm = null; await DB.set('ses', null); await borrarPlanos(); render(); break;
     case 'sectores': S.sector = null; render(); break;
     case 'scan': abrirScanner(); break;
     case 'cerrarScan': cerrarScanner(); break;
@@ -1174,6 +1273,35 @@ document.addEventListener('click', async ev => {
     case 'guardarRel': t.disabled = true; await guardarRelevamiento(); break;
     case 'guardarAlta': await guardarAlta(); break;
     case 'guardarBaja': await guardarBaja(); break;
+    case 'admRecargar': cargarAdmin(); break;
+    case 'admVolver': S.admUsr = null; S.admRon = null; render(); break;
+    case 'guardarUsuario': {
+      const d = { op: 'usuario', original: S.admUsr || '', nombre: $('#u_nom').value.trim(), rol: $('#u_rol').value, pin: $('#u_pin').value.trim(), activo: $('#u_act').value === 'SI' };
+      if (!d.nombre || !d.pin) return toast('Completá nombre y PIN');
+      if (await accionAdmin(d, t)) { S.admUsr = null; render(); }
+      break;
+    }
+    case 'guardarRonda': {
+      const d = { op: 'ronda', sector: S.admRon, responsables: [...document.querySelectorAll('.r_resp:checked')].map(x => x.value), frecuencia: $('#r_frec').value, notas: $('#r_notas').value.trim() };
+      if (await accionAdmin(d, t)) { S.admRon = null; await sincronizar(true); render(); }
+      break;
+    }
+    case 'nuevaCampana': {
+      const nombre = $('#c_nom').value.trim(); if (!nombre) return toast('Escribí el nombre de la campaña');
+      if (!confirm(`¿Abrir la campaña "${nombre}"? El avance de todos vuelve a cero (no se borra nada).`)) return;
+      if (await accionAdmin({ op: 'campana', nombre }, t)) await sincronizar(true);
+      break;
+    }
+    case 'guardarEdicion': await guardarEdicion(t); break;
+    case 'anular': S.anular = t.dataset.uid; render(); break;
+    case 'cancelarAnular': S.anular = null; render(); break;
+    case 'confirmarAnular': {
+      const motivo = $('#an_mot').value.trim(); if (!motivo) return toast('Escribí el motivo');
+      if (!confirm('¿Anular este control? Deja de contar para el avance, los indicadores y sus no conformidades. Queda registrado quién lo anuló y por qué.')) return;
+      try { t.disabled = true; await api('admin', { op: 'anular', uid: S.anular, motivo }); S.anular = null; toast('Control anulado'); await sincronizar(true); cargarHistorial(); }
+      catch (e) { t.disabled = false; toast(e.servidor ? e.message : 'Necesita conexión a internet', 4000); }
+      break;
+    }
     case 'guardarRetiro': {
       const prov = $('#r_prov').value.trim();
       if (!prov && !confirm('No se indicó extintor provisorio: el puesto queda SIN COBERTURA. ¿Registrar igual?')) return;
