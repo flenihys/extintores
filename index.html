@@ -79,7 +79,72 @@ textarea{min-height:80px}
 table{border-collapse:collapse;width:100%;font-size:12px}
 th,td{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}
 th{background:#f0eceb}
-#pv{position:relative;overflow:auto;max-height:calc(100vh - 300px);min-height:320px;background:#fff;border:1px solid var(--borde);border-radius:12px;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+/* Rediseño 2026-12 */
+.fila2{display:flex;justify-content:space-between;gap:8px}
+.btn.chico{min-height:40px;padding:6px 12px;font-size:13px}
+.barra.fina{height:6px;margin:6px 0 4px}
+.seg{display:flex;background:#e7e2df;border-radius:12px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;border-radius:9px;background:transparent;padding:8px 6px;font-weight:600;font-size:13px;color:var(--gris);cursor:pointer;white-space:nowrap}
+.seg button.act{background:#fff;color:var(--txt);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.plseg{overflow-x:auto;margin-bottom:10px}
+.progreso{display:flex;gap:14px;align-items:center}.progreso .grande{font-size:20px;font-weight:800;margin:2px 0}
+.buscar2{display:flex;gap:8px;margin-bottom:10px}
+.buscar2 .qr{flex:3;min-height:60px;font-size:16px;border-radius:14px}
+.buscar2 .q{flex:2;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:0 10px;min-width:0}
+.buscar2 .q input{border:0;min-height:56px;padding:0;background:transparent;outline:0}
+.seguir{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--txt);color:#fff;border:0;border-radius:14px;padding:12px 14px;margin-bottom:12px;cursor:pointer;font:inherit}
+.seguir div{flex:1;display:flex;flex-direction:column}.seguir small{opacity:.75;font-size:12px}.seguir span{font-weight:700;white-space:nowrap}
+.lista li.area .cod{width:42px;height:42px;border-radius:10px;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--txt)}
+.lista li.area .t{flex:1;min-width:0}.lista li.area small{display:block;white-space:normal}
+.lista li.sel{border-color:var(--txt);box-shadow:0 0 0 2px var(--txt)}
+.lista li.eq .num{width:40px;height:40px;border-radius:50%;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.num.g{background:#ececec;color:var(--gris)}.num.v{background:#e3f4e8;color:var(--verde)}.num.a{background:#fff0d6;color:var(--ambar)}.num.r{background:#fde4e1;color:var(--rojo2)}.num.b{background:#e2ecf8;color:var(--azul)}
+.lista li.eq .t{flex:1;min-width:0}
+.cabsec{display:flex;gap:10px;align-items:center;margin-bottom:10px}.cabsec .btn{flex:none;width:48px;padding:0}.cabsec h2{margin:0;font-size:17px}
+.fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;gap:8px;background:var(--txt);color:#fff;border:0;border-radius:28px;height:52px;padding:0 18px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
+.cabform{display:flex;gap:10px;align-items:center}.cabform .btn{flex:none;width:48px;padding:0}.cabform div{display:flex;flex-direction:column;min-width:0}.cabform b{font-size:16px}
+.fotobox{display:flex;gap:12px;align-items:center;border:1.5px dashed var(--borde);border-radius:12px;padding:10px;cursor:pointer;font-size:13px;color:var(--gris)}
+.fotobox.oblig{background:#fde4e1;border-color:var(--rojo);color:var(--rojo2)}
+.fotobox .ico{width:56px;height:56px;border-radius:8px;border:1.5px dashed currentColor;display:flex;align-items:center;justify-content:center;flex:none}
+.fotobox img{width:72px;height:72px;object-fit:cover;border-radius:8px;flex:none}
+details.mas{margin-top:10px}details.mas summary{cursor:pointer;color:var(--gris);font-weight:600;font-size:14px;padding:6px 0}
+.barrares{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));z-index:4;display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:10px 12px;box-shadow:0 -4px 14px rgba(0,0,0,.1);margin-top:8px}
+.barrares div{flex:1;display:flex;flex-direction:column}.barrares b{font-size:17px}.barrares .btn{min-height:52px}
+.rv{color:var(--verde)}.rr{color:var(--rojo2)}.ra{color:var(--ambar)}
+.kps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kp{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:12px;cursor:pointer;font:inherit;color:var(--txt)}
+.kp span{font-size:28px;font-weight:800;line-height:1.1}.kp b{font-size:13px}.kp small{font-size:12px;color:var(--gris)}
+ul.aten{list-style:none;margin:0;padding:0}ul.aten li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #ece7e4;cursor:pointer}ul.aten li:last-child{border-bottom:0}
+ul.aten li>span{width:36px;height:36px;border-radius:10px;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+ul.aten li>div{flex:1;min-width:0;display:flex;flex-direction:column}ul.aten small{color:var(--gris);font-size:12px}ul.aten a{color:var(--rojo);font-weight:700;font-size:13px}
+.barras{display:flex;align-items:flex-end;gap:6px;height:160px}
+.barras button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;border:0;background:transparent;cursor:pointer;padding:0;border-radius:8px}
+.barras button span{font-weight:800;font-size:12px}.barras button i{display:block;width:100%;border-radius:6px 6px 0 0}.barras button small{font-size:12px;color:var(--gris);text-transform:capitalize}
+.barras button.act{background:#f4f2f1;outline:2px solid var(--txt)}
+ul.venc{list-style:none;margin:6px 0;padding:0}ul.venc li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #ece7e4;cursor:pointer}
+ul.venc li .n{width:40px;font-size:14px}ul.venc li div{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13px}ul.venc small{color:var(--gris)}
+.lnk{border:0;background:none;color:var(--rojo);font-weight:700;font-size:14px;cursor:pointer;padding:6px 0}
+.corte{position:relative;overflow:hidden;border-radius:10px;margin:0 auto;background:#fff;border:1px solid var(--borde)}
+.corte img{position:absolute;max-width:none;display:block;user-select:none;-webkit-user-select:none}
+.corte .pin{min-width:22px;height:22px;font-size:10px;line-height:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.plbar{display:flex;gap:8px;margin-bottom:8px}.plbar select{flex:3;min-width:0}.plbar input{flex:2;min-width:0}
+.filtros{margin-bottom:6px}.filtros button,.zonas button{padding:6px 12px;font-size:13px}.filtros small,.zonas small{opacity:.65;font-weight:500}
+#pvwrap{position:relative}#pv.ajust{height:auto;min-height:0}
+.plctl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:4}
+.plctl button{width:44px;height:44px;border-radius:10px;border:1px solid var(--borde);background:rgba(255,255,255,.96);font-size:20px;font-weight:700;color:var(--txt);box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:pointer}
+.plzona{position:absolute;left:8px;top:8px;z-index:4;background:var(--txt);color:#fff;border-radius:20px;padding:5px 5px 5px 14px;font-weight:700;display:flex;gap:8px;align-items:center;max-width:calc(100% - 80px)}
+.plzona button{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:50%;width:30px;height:30px;cursor:pointer}
+.plhint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(29,27,26,.82);color:#fff;font-size:12px;padding:5px 12px;border-radius:12px;z-index:4;pointer-events:none;white-space:nowrap}
+.pin.tenue{opacity:.2;filter:grayscale(1);z-index:1}
+.hojapin{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));z-index:4;background:#fff;border:2px solid var(--txt);border-radius:14px;padding:12px;margin:8px 0;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+.placc{margin:8px 0}.placc .btn{flex:1}
+details.ref{margin:4px 0 12px}details.ref summary{cursor:pointer;color:var(--gris);font-weight:600}
+.lista li.sel{border-color:var(--txt);box-shadow:0 0 0 2px var(--txt)}
+body.plfull #pvwrap{position:fixed;left:0;right:0;top:0;bottom:calc(57px + env(safe-area-inset-bottom));z-index:6;background:#fff}
+body.plfull #pv{height:100%;max-height:none;min-height:0;border-radius:0;border:0}
+body.plfull .hojapin{position:fixed;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:7;margin:0}
+#pv{position:relative;overflow:auto;height:min(68vh,calc(100vh - 290px));min-height:340px;background:#fff;border:1px solid var(--borde);border-radius:12px;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 #pvi{position:relative;min-width:100%}#pvi img{display:block;width:100%;user-select:none;-webkit-user-select:none}
 .pin{position:absolute;transform:translate(-50%,-50%);min-width:20px;height:20px;padding:0 4px;border-radius:10px;border:2px solid #fff;font:700 10px/16px system-ui,sans-serif;color:#fff;background:#8a8f94;box-shadow:0 1px 3px rgba(0,0,0,.4);cursor:pointer;z-index:2}
 .pin.v{background:var(--verde)}.pin.a{background:#d38a00}.pin.r{background:var(--rojo)}.pin.b{background:var(--azul)}.pin.g{background:#8a8f94}
@@ -350,7 +415,7 @@ const DB = {
 };
 
 /* ═══════════════════════ Estado y utilidades ═══════════════════════ */
-const S = { cfg: null, ses: null, padron: [], campana: '', diasAviso: 60, diasRecarga: 15, panel: null, cola: [], hist: [], vista: 'relevar', sector: null, q: '', fEq: '', sub: 'avance', F: null, ficha: null, histo: null, sync: false, ultimaSync: null, usuarios: [], rondas: [], misSectores: true, publico: null, ind: null, planoSel: 'cr-pb', zona: null, zoom: 1, ubicar: null, modoUbicar: false, foco: null };
+const S = { cfg: null, ses: null, padron: [], campana: '', diasAviso: 60, diasRecarga: 15, panel: null, cola: [], hist: [], vista: 'relevar', sector: null, q: '', fEq: '', sub: 'resumen', F: null, ficha: null, histo: null, sync: false, ultimaSync: null, usuarios: [], rondas: [], misSectores: true, publico: null, ind: null, planoSel: 'cr-pb', zona: null, zoom: 1, ubicar: null, modoUbicar: false, foco: null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2));
@@ -372,14 +437,15 @@ const ordenId = (a, b) => String(a.id).localeCompare(String(b.id), 'es', { numer
 const volver = v => `<div class="fila" style="margin-bottom:10px"><button class="btn" data-go="${v}">← Volver</button></div>`;
 
 /* ═══════════════════════ Servidor ═══════════════════════ */
+const APP_VERSION = '2026.12.10';
 async function api(accion, datos, ms) {
   if (!S.cfg) throw new Error('La app no está configurada.');
   const ctrl = new AbortController(); const h = setTimeout(() => ctrl.abort(), ms || 60000);
   try {
-    const body = Object.assign({ accion, clave: S.cfg.k }, S.ses ? { usuario: S.ses.nombre, token: S.ses.token } : {}, datos || {});
+    const body = Object.assign({ accion, clave: S.cfg.k, v: APP_VERSION }, S.ses ? { usuario: S.ses.nombre, token: S.ses.token } : {}, datos || {});
     const r = await fetch(S.cfg.u, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', signal: ctrl.signal });
     const j = await r.json();
-    if (!j.ok) { const e = new Error(j.error || 'Error del servidor'); e.servidor = true; throw e; }
+    if (!j.ok) { const e = new Error(j.error || 'Error del servidor'); e.servidor = true; if (j.actualizar && !S.debeActualizar) { S.debeActualizar = true; setTimeout(render, 0); } throw e; }
     return j;
   } finally { clearTimeout(h); }
 }
@@ -577,12 +643,29 @@ function render() {
   $('#syncbtn').style.display = S.cfg && S.ses ? '' : 'none';
   if (S.publico) { $('#nav').style.display = 'none'; $('#syncbtn').style.display = 'none'; $('#titulo').textContent = 'Uso del extintor'; return $('#main').innerHTML = vPublico(); }
   if (!S.cfg) return $('#main').innerHTML = vConfig();
+  if (S.debeActualizar) { $('#nav').style.display = 'none'; $('#titulo').textContent = 'Actualización'; return $('#main').innerHTML = vActualizar(); }
   if (!S.ses) { $('#main').innerHTML = vLogin(); cargarUsuarios(); return; }
   $('#titulo').textContent = 'Relevamiento' + (S.campana ? ' · ' + S.campana : '');
+  if (S.vista !== 'plano' && (S.plFull || S.plAmp)) { S.plFull = false; S.plAmp = false; S.modoUbicar = false; document.body.classList.remove('plfull'); }
   const v = { relevar: vRelevar, ficha: vFicha, form: vForm, retiro: vRetiro, devolucion: vDevolucion, historial: vHistorial, plano: vPlano, panel: vPanel, mas: vMas, alta: vAlta, baja: vBaja, etiquetas: vEtiquetas, informe: vInforme, mios: vMios, adm: vAdmin, editar: vEditar }[S.vista] || vRelevar;
   const pv = $('#pv'), prev = pv ? [pv.scrollLeft, pv.scrollTop] : null;
   $('#main').innerHTML = v();
-  if (S.vista === 'plano') ajustarPlano(prev);
+  if (S.vista === 'plano' && S.plAmp) ajustarPlano(prev);
+}
+function vActualizar() {
+  const pend = S.cola.filter(r => r.estadoLocal !== 'rechazado').length;
+  return `<div class="card" style="margin-top:24px;text-align:center;border-color:var(--rojo)"><svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" stroke="#b3261e" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+   <h2 style="font-size:20px;margin:8px 0">Hay una versión nueva de la app</h2><p>Para seguir relevando y sincronizando hay que actualizarla. Tarda unos segundos y necesita señal.</p>
+   ${pend ? `<div class="aviso v" style="text-align:left">Tenés <b>${pend}</b> registro${pend > 1 ? 's' : ''} sin enviar: quedan guardados en el teléfono y se envían después de actualizar.</div>` : ''}
+   <button class="btn pri blk" data-act="actualizarAhora" style="min-height:56px;font-size:17px">Actualizar ahora</button>
+   <p class="muted" style="margin-top:12px">Si después de actualizar vuelve a aparecer este aviso, cerrá la app del todo y abrila de nuevo.</p></div>`;
+}
+async function actualizarAhora() {
+  if (!navigator.onLine) return toast('Necesitás señal para actualizar', 4000);
+  toast('Actualizando…');
+  try { if (navigator.serviceWorker) { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update().catch(() => {}); } } catch (e) {}
+  try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } } catch (e) {}
+  setTimeout(() => location.reload(), 800);
 }
 function vConfig() {
   return `<div class="card"><h2>Configurar la app</h2><p>Abrí el <b>link de instalación</b> que te mandó el supervisor, o pegá acá el <b>código de configuración</b>.</p>
@@ -635,33 +718,76 @@ function chipEstado(e, r) {
   if (r.length > 1) return '<span class="chip a">Duplicado</span>';
   return `<span class="chip ${chipRes(r[0].resultado)}">${esc(r[r.length - 1].resultado)}</span>`;
 }
+// Alertas de un conjunto de equipos (para las tarjetas de áreas)
+function alertasDe(l, rel) {
+  const n = { venc: 0, prox: 0, no: 0 };
+  l.forEach(e => {
+    if (vencidoEq(e)) n.venc++;
+    else if ([diasHasta(e.vencCarga), diasHasta(e.vencPH)].some(d => d !== null && d >= 0 && d <= S.diasAviso)) n.prox++;
+    const r = rel.get(String(e.id)); if (r && r[r.length - 1].resultado === 'No apto') n.no++;
+  });
+  return n;
+}
+function tarjetaSector(s, l, rel, rondas) {
+  const h = l.filter(e => rel.get(String(e.id))).length, t = l.length, p = t ? Math.round(h * 100 / t) : 0, n = alertasDe(l, rel), ro = rondas.get(s);
+  const roVenc = ro && ro.estado === 'Vencida', roProx = ro && ro.estado === 'Por vencer';
+  const bg = n.venc || n.no || roVenc ? '#fde4e1' : n.prox || roProx ? '#fff0d6' : p === 100 ? '#e3f4e8' : '#ececec';
+  const cod = (l[0] && l[0].area && /^\d+$/.test(l[0].area)) ? l[0].area : s.replace(/^C\.?[RI]\.?M?\.? · /, '').replace(/^Área /, '').slice(0, 3).toUpperCase();
+  const det = [ro ? (roVenc ? '<b style="color:var(--rojo2)">Ronda vencida</b>' : ro.proximo ? `Ronda cada ${ro.frecuencia} días · vence ${fmtF(ro.proximo)}` : `Ronda cada ${ro.frecuencia} días`) : (h === t ? 'Completo' : h ? `${t - h} pendientes` : 'Sin relevar'),
+    n.venc ? `<b style="color:var(--rojo2)">${n.venc} vencido${n.venc > 1 ? 's' : ''}</b>` : '', n.no ? `<b style="color:var(--rojo2)">${n.no} no apto${n.no > 1 ? 's' : ''}</b>` : '', n.prox ? `${n.prox} vence${n.prox > 1 ? 'n' : ''} pronto` : ''].filter(Boolean).join(' · ');
+  return `<li data-sector="${esc(s)}" class="area"><span class="cod" style="background:${bg}">${esc(cod)}</span><div class="t"><div class="fila2"><b>${esc(s)}</b><span class="muted">${h}/${t}</span></div><div class="barra fina"><i style="width:${p}%"></i></div><small>${det}</small></div><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5" stroke="#8a8f94" stroke-width="2" fill="none"/></svg></li>`;
+}
+function filaEquipo(e, rel) {
+  const r = rel.get(String(e.id)), u = r && r[r.length - 1], c = e.estado === 'En recarga' ? (e.provisorio ? 'b' : 'r') : !r ? 'g' : chipRes(u.resultado);
+  const venc = vencidoEq(e), pend = !r && e.estado !== 'En recarga';
+  const sub = [tipoTxt(e), (e.equipo || 'Extintor') === 'Extintor' && e.vencCarga ? 'carga ' + fmtMes(e.vencCarga) : '', r ? esc(u.relevador) + ' · ' + (u.origen === 'pendiente' ? 'sin enviar' : fmtF(u.fecha)) : ''].filter(Boolean).join(' · ');
+  return `<li data-ext="${esc(e.id)}" class="eq"><span class="num ${c}">${esc(String(e.id).length > 4 ? String(e.id).replace(/[^0-9A-Z]/gi, '').slice(0, 4) : e.id)}</span><div class="t"><b>${e.equipo && e.equipo !== 'Extintor' ? esc(e.equipo) + ' · ' : ''}${esc(e.ubicacion || 'N° ' + e.id)}</b><small>N° ${esc(e.id)} · ${esc(sub)}${venc ? ' · <b style="color:var(--rojo2)">vencido</b>' : ''}</small></div>${pend ? `<button class="btn pri chico" data-relevar="${esc(e.id)}">Relevar</button>` : chipEstado(e, r)}</li>`;
+}
+// Próximo pendiente de un sector, en orden de número
+const proximoPend = (sector, sin) => { const rel = relevados(); return activos().filter(e => e.sector === sector && String(e.id) !== String(sin) && !rel.get(String(e.id)) && e.estado !== 'En recarga').sort(ordenId)[0] || null; };
 function vRelevar() {
   if (!S.padron.length) return `<div class="aviso a">Todavía no se descargó el padrón. Conectate a internet y tocá <b>Sincronizar</b>.</div>`;
-  const rel = relevados(), q = S.q.trim().toLowerCase();
+  const rel = relevados(), q = S.q.trim().toLowerCase(), rondas = new Map(estadoRondas().map(r => [r.sector, r]));
   const tipos = [...new Set(activos().map(e => e.equipo || 'Extintor'))];
   let base = activos(); if (S.fEq) base = base.filter(e => (e.equipo || 'Extintor') === S.fEq);
-  const mios = misSectores(), soloMios = mios.length && S.misSectores && !S.q.trim();
-  if (soloMios) base = base.filter(e => mios.includes(e.sector));
-  const filtros = tipos.length > 1 ? `<div class="tabs">${[''].concat(tipos).map(t => `<button data-feq="${esc(t)}" class="${S.fEq === t ? 'act' : ''}">${t || 'Todos'}</button>`).join('')}</div>` : '';
-  const toggleMios = mios.length ? `<div class="tabs"><button data-act="misSect" class="${S.misSectores ? 'act' : ''}">Mi ronda (${mios.length} sector${mios.length > 1 ? 'es' : ''})</button><button data-act="todosSect" class="${S.misSectores ? '' : 'act'}">Todos los sectores</button></div>` : '';
-  const buscador = toggleMios + `<div class="buscar"><input id="q" type="search" placeholder="Buscar N°, cilindro, sector o ubicación" value="${esc(S.q)}"><button class="btn pri" data-act="scan" aria-label="Escanear QR">QR</button></div>` + filtros;
-  if (q || S.sector) {
-    let l = base;
-    if (S.sector) l = l.filter(e => e.sector === S.sector);
-    if (q) l = l.filter(e => [e.id, e.serie, e.sector, e.ubicacion].join(' ').toLowerCase().includes(q));
-    l.sort((a, b) => (rel.has(String(a.id)) - rel.has(String(b.id))) || ordenId(a, b));
-    return buscador + (S.sector ? `<div class="fila" style="margin-bottom:10px"><button class="btn" data-act="sectores">← Sectores</button><div style="flex:3;align-self:center"><b>${esc(S.sector)}</b></div></div>` : '') +
-      `<ul class="lista">${l.map(e => {
-        const r = rel.get(String(e.id)), u = r && r[r.length - 1];
-        return `<li data-ext="${esc(e.id)}"><div class="t"><b>${e.equipo && e.equipo !== 'Extintor' ? esc(e.equipo) + ' ' : ''}N° ${esc(e.id)}</b><small>${esc(e.ubicacion)} · ${esc(tipoTxt(e))}</small>${r ? `<small>${esc(u.relevador)} · ${u.origen === 'pendiente' ? 'sin enviar' : fmtFH(u.fecha)}</small>` : ''}</div>${chipEstado(e, r)}</li>`;
-      }).join('') || '<p class="muted">Sin resultados.</p>'}</ul>`;
+  const mios = misSectores(), soloMios = mios.length && S.misSectores;
+  const filtroTipo = tipos.length > 1 ? `<div class="tabs">${[''].concat(tipos).map(t => `<button data-feq="${esc(t)}" class="${S.fEq === t ? 'act' : ''}">${t || 'Todos los equipos'}</button>`).join('')}</div>` : '';
+  const buscador = `<div class="buscar2"><button class="btn pri qr" data-act="scan"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" stroke="#fff" stroke-width="2.2" fill="none"/><path d="M7 12h10" stroke="#fff" stroke-width="2.2"/></svg>Escanear QR</button><label class="q"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="#5f6368" stroke-width="1.8" fill="none"/><path d="M11 11l3.5 3.5" stroke="#5f6368" stroke-width="1.8"/></svg><input id="q" type="search" placeholder="N°, cilindro o lugar" aria-label="Buscar equipo" value="${esc(S.q)}"></label></div>`;
+  // Búsqueda
+  if (q) {
+    const l = activos().filter(e => [e.id, e.serie, e.sector, e.ubicacion].join(' ').toLowerCase().includes(q)).sort((a, b) => (rel.has(String(a.id)) - rel.has(String(b.id))) || ordenId(a, b));
+    return buscador + `<p class="muted">${l.length} resultado${l.length === 1 ? '' : 's'}</p><ul class="lista">${l.slice(0, 60).map(e => filaEquipo(e, rel)).join('') || '<p class="muted">Sin resultados.</p>'}</ul>`;
   }
-  const sec = {};
-  base.forEach(e => { const s = e.sector || 'Sin sector'; sec[s] = sec[s] || { t: 0, r: 0 }; sec[s].t++; if (rel.has(String(e.id))) sec[s].r++; });
-  return buscador + `<ul class="lista">${Object.keys(sec).sort((a, b) => a.localeCompare(b, 'es', { numeric: true })).map(s => {
-    const p = Math.round(sec[s].r * 100 / sec[s].t);
-    return `<li data-sector="${esc(s)}"><div class="t"><b>${esc(s)}</b><small>${sec[s].r} de ${sec[s].t} relevados</small><div class="barra"><i style="width:${p}%"></i></div></div><span class="chip ${p === 100 ? 'v' : 'g'}">${p}%</span></li>`;
-  }).join('')}</ul>`;
+  // Equipos de un sector
+  if (S.sector) {
+    const todos = base.filter(e => e.sector === S.sector), h = todos.filter(e => rel.get(String(e.id))).length;
+    const alerta = e => vencidoEq(e) || e.estado === 'En recarga' || (rel.get(String(e.id)) && rel.get(String(e.id)).slice(-1)[0].resultado !== 'Apto');
+    const cnt = { pend: todos.length - h, hechos: h, alertas: todos.filter(alerta).length };
+    let f = S.fArea || 'pend'; if (f === 'pend' && !cnt.pend) f = 'todos';
+    const l = todos.filter(e => f === 'pend' ? !rel.get(String(e.id)) : f === 'hechos' ? rel.get(String(e.id)) : f === 'alertas' ? alerta(e) : true).sort((a, b) => (rel.has(String(a.id)) - rel.has(String(b.id))) || ordenId(a, b));
+    const ro = rondas.get(S.sector);
+    return `<div class="cabsec"><button class="btn" data-act="sectores" aria-label="Volver a mis áreas">←</button><div><h2>${esc(S.sector)}</h2><small class="muted">${ro ? (ro.estado === 'Vencida' ? '<b style="color:var(--rojo2)">Ronda vencida</b>' : `Ronda cada ${ro.frecuencia} días${ro.proximo ? ' · vence ' + fmtF(ro.proximo) : ''}`) : 'Sin ronda asignada'}</small></div></div>
+     <div class="fila2" style="align-items:center;gap:12px;margin-bottom:10px"><div class="barra fina" style="flex:1;margin:0"><i style="width:${todos.length ? Math.round(h * 100 / todos.length) : 0}%"></i></div><span class="muted">${h} de ${todos.length}</span></div>
+     <div class="tabs">${[['pend', 'Pendientes'], ['hechos', 'Hechos'], ['alertas', 'Alertas'], ['todos', 'Todos']].map(([k, t]) => `<button data-farea="${k}" class="${f === k ? 'act' : ''}">${t}${cnt[k] !== undefined ? ' ' + cnt[k] : ''}</button>`).join('')}</div>
+     <ul class="lista">${l.map(e => filaEquipo(e, rel)).join('') || `<p class="muted">${f === 'pend' ? '¡Área completa!' : 'Nada para mostrar.'}</p>`}</ul>
+     <button class="fab" data-act="sectorEnPlano"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2c-3.3 0-6 2.6-6 5.9C4 12.5 10 18 10 18s6-5.5 6-10.1C16 4.6 13.3 2 10 2z" stroke="#fff" stroke-width="2" fill="none"/><circle cx="10" cy="8" r="2" fill="#fff"/></svg>Ver en plano</button>`;
+  }
+  // Inicio
+  const ambito = soloMios ? base.filter(e => mios.includes(e.sector)) : base, h = ambito.filter(e => rel.get(String(e.id))).length, p = ambito.length ? Math.round(h * 100 / ambito.length) : 0;
+  const hoy = hoyISO(), envHoy = S.hist.filter(r => r.tipo === 'relevamiento' && String(r.enviado || r.fecha).slice(0, 10) === hoy).length, sinEnv = S.cola.filter(r => r.estadoLocal !== 'rechazado').length;
+  const C = 2 * Math.PI * 26;
+  const ultimo = S.cola.concat(S.hist).filter(r => r.tipo === 'relevamiento' && r.usuario === S.ses.nombre).sort((a, b) => a.fecha < b.fecha ? 1 : -1)[0];
+  const sig = ultimo ? proximoPend(ultimo.sector) : null;
+  const sec = {}; ambito.forEach(e => { const k = e.sector || 'Sin sector'; (sec[k] = sec[k] || []).push(e); });
+  const orden = Object.keys(sec).map(k => ({ k, p: sec[k].filter(e => rel.get(String(e.id))).length / sec[k].length, a: alertasDe(sec[k], rel), ro: rondas.get(k) }))
+    .sort((a, b) => ((b.ro && b.ro.estado === 'Vencida') - (a.ro && a.ro.estado === 'Vencida')) || a.p - b.p || (b.a.venc - a.a.venc) || a.k.localeCompare(b.k, 'es', { numeric: true }));
+  return `<div class="card progreso"><svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Avance ${p}%"><circle cx="32" cy="32" r="26" stroke="#ece7e4" stroke-width="8" fill="none"/><circle cx="32" cy="32" r="26" stroke="#1b7f3b" stroke-width="8" fill="none" stroke-dasharray="${(C * p / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)" stroke-linecap="round"/><text x="32" y="37" text-anchor="middle" font-weight="700" font-size="15" fill="#1d1b1a">${p}%</text></svg>
+    <div><small class="muted">Campaña ${esc(S.campana || '—')} · ${soloMios ? 'tus áreas' : 'todas las áreas'}</small><div class="grande">${h} de ${ambito.length} relevados</div><small class="muted">${envHoy} enviado${envHoy === 1 ? '' : 's'} hoy · ${sinEnv ? `<b style="color:var(--ambar)">${sinEnv} sin enviar</b>` : 'nada sin enviar'}</small></div></div>
+  ${buscador}
+  ${sig ? `<button class="seguir" data-relevar="${esc(sig.id)}"><div><small>Seguí donde dejaste</small><b>${esc(sig.sector)} · próximo N° ${esc(sig.id)}</b><small>${esc(sig.ubicacion || '')}</small></div><span>Continuar →</span></button>` : ''}
+  <div class="fila2" style="align-items:center;margin:4px 0 8px"><h2 style="margin:0;font-size:16px">${soloMios ? 'Mis áreas' : 'Áreas'}</h2>${mios.length ? `<div class="seg"><button data-act="misSect" class="${S.misSectores ? 'act' : ''}">Mías</button><button data-act="todosSect" class="${S.misSectores ? '' : 'act'}">Todas</button></div>` : '<small class="muted">Más atrasadas primero</small>'}</div>
+  ${filtroTipo}
+  <ul class="lista">${orden.map(o => tarjetaSector(o.k, sec[o.k], rel, rondas)).join('')}</ul>`;
 }
 
 // ── Ficha del equipo
@@ -716,33 +842,33 @@ function resultadoCalc() {
 }
 function vForm() {
   const F = S.F, e = F.ext, CL = checklistDe(e), ext = (e.equipo || 'Extintor') === 'Extintor';
-  const faltan = CL.filter(c => !F.items[c.k]).length, res = F.resultadoManual || resultadoCalc();
-  return `<div class="fila" style="margin-bottom:10px"><button class="btn" data-act="volverForm">← Volver</button></div>
-  <div class="card"><h2>${esc(e.equipo || 'Extintor')} N° ${esc(e.id)}</h2><div class="datos"><div><span>Sector</span>${esc(e.sector)}</div><div><span>Ubicación</span>${esc(e.ubicacion)}</div>
-   ${ext ? `<div><span>N° cilindro</span>${esc(e.serie)}</div><div><span>Tipo</span>${esc(tipoTxt(e))}</div><div><span>Venc. carga</span>${fmtMes(e.vencCarga)}</div><div><span>Venc. PH</span>${fmtMes(e.vencPH)}</div>` : ''}</div></div>
+  const resp = CL.filter(c => F.items[c.k]).length, faltan = CL.length - resp, res = F.resultadoManual || resultadoCalc();
+  const sig = !F.auditoria ? proximoPend(e.sector, e.id) : null, primerNo = CL.find(c => F.items[c.k] === 'No cumple');
+  const cajaFoto = `<label class="fotobox ${res !== 'Apto' && !F.foto ? 'oblig' : ''}"><input id="f_foto" type="file" accept="image/*" capture="environment" style="display:none">
+    ${F.foto ? `<img src="${F.foto}" alt="Foto del equipo">` : `<span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="12" cy="13" r="3.5" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></span>`}
+    <span>${F.foto ? '<b>Foto cargada</b><br>Tocá para cambiarla' : res !== 'Apto' ? '<b>Foto obligatoria</b><br>Sacá una foto del desvío.' : '<b>Foto</b> (opcional)'}</span></label>${F.foto ? '<button class="btn blk" data-act="quitarFoto" style="margin-top:6px">Quitar foto</button>' : ''}`;
+  const motivo = faltan ? `Faltan ${faltan} ítem${faltan > 1 ? 's' : ''}` : res !== 'Apto' && !F.foto ? 'Falta la foto' : '';
+  return `<div class="card cabform"><button class="btn" data-act="volverForm" aria-label="Volver">←</button><div><b>${e.equipo && e.equipo !== 'Extintor' ? esc(e.equipo) + ' ' : ''}N° ${esc(e.id)} · ${esc(e.ubicacion || '')}</b><small class="muted">${esc(e.sector || '')}${ext ? ` · ${esc(tipoTxt(e))} · carga ${fmtMes(e.vencCarga)} · PH ${fmtMes(e.vencPH)}` : ''}</small></div></div>
   ${F.auditoria ? `<div class="aviso b"><b>Control cruzado ${esc(F.auditoria)}.</b> Relevá el equipo sin mirar el resultado anterior; la app compara después.</div>` : ''}
   ${avisosEquipo(e)}
-  <div class="card"><div class="fila" style="align-items:center"><h2 style="margin:0;flex:2">Control</h2><button class="btn ok" data-act="todoCumple">Todo cumple</button></div>
+  <div class="card"><div class="fila2" style="align-items:center;margin-bottom:4px"><h2 style="margin:0">Control · ${resp} de ${CL.length}</h2><button class="btn ok chico" data-act="todoCumple">Todo cumple</button></div>
   ${CL.map(c => `<div class="item"><div class="q">${esc(c.t)}${c.critico ? ' <span class="chip r">crítico</span>' : ''}</div>
-    <div class="tri">${['Cumple', 'No cumple', 'N/A'].map((o, i) => `<button data-item="${c.k}" data-val="${o}" class="${F.items[c.k] === o ? 's' + (i + 1) : ''}">${o === 'Cumple' ? '✓ Cumple' : o === 'No cumple' ? '✗ No cumple' : 'N/A'}</button>`).join('')}</div>
+    <div class="tri">${['Cumple', 'No cumple', 'N/A'].map((o, i) => `<button data-item="${c.k}" data-val="${o}" class="${F.items[c.k] === o ? 's' + (i + 1) : ''}">${o}</button>`).join('')}</div>
     ${F.sug[c.k] && !F.items[c.k] ? `<div class="sugerido">Sugerido según el padrón: ${F.sug[c.k]}</div>` : ''}
-    ${F.items[c.k] === 'No cumple' ? `<input data-obsitem="${c.k}" placeholder="Detalle del desvío (opcional)" value="${esc(F.obsItems[c.k] || '')}" style="margin-top:8px">` : ''}</div>`).join('')}
+    ${F.items[c.k] === 'No cumple' ? `<input data-obsitem="${c.k}" placeholder="Detalle del desvío (opcional)" value="${esc(F.obsItems[c.k] || '')}" style="margin-top:8px">` : ''}
+    ${primerNo && primerNo.k === c.k ? `<div style="margin-top:8px">${cajaFoto}</div>` : ''}</div>`).join('')}
   </div>
   ${MEDIDAS[e.equipo] ? `<div class="card"><h2>Mediciones</h2>${MEDIDAS[e.equipo].map(m => `<label>${esc(m.t)}${m.u ? ' (' + m.u + ')' : ''}</label><input data-medida="${m.k}" inputmode="decimal" value="${esc(F.medidas[m.k] || '')}">`).join('')}</div>` : ''}
-  <div class="card"><h2>Datos observados</h2>
-   ${ext ? `<label>N° de cilindro colocado en el puesto</label><input id="f_serie" inputmode="numeric" value="${esc(F.serieObs)}" placeholder="${esc(e.serie || '')} (dejá vacío si coincide)">
-   <label>Altura de colocación medida (m) — opcional</label><input id="f_altura" inputmode="decimal" value="${esc(F.altura)}">
-   <p class="muted">Completá estos campos solo si la tarjeta muestra datos distintos a los del padrón.</p>
+  <div class="card"><label style="margin-top:0">Observaciones</label><textarea id="f_obs">${esc(F.obs)}</textarea>
+   ${primerNo ? '' : `<div style="margin-top:10px">${cajaFoto}</div>`}
+   ${ext ? `<details class="mas" ${F.serieObs || F.altura || F.vencCargaObs || F.vencPHObs || F.tarjetaObs ? 'open' : ''}><summary>La tarjeta o el cilindro no coinciden con el padrón</summary>
+   <label>N° de cilindro colocado en el puesto</label><input id="f_serie" inputmode="numeric" value="${esc(F.serieObs)}" placeholder="${esc(e.serie || '')}">
    <div class="fila"><div><label>Venc. carga (mes)</label><input id="f_vc" type="month" value="${esc(F.vencCargaObs)}"></div><div><label>Venc. PH (mes)</label><input id="f_vp" type="month" value="${esc(F.vencPHObs)}"></div></div>
-   <label>N° de tarjeta</label><input id="f_tj" value="${esc(F.tarjetaObs)}" placeholder="${esc(e.tarjeta || '')}">` : ''}
-   <label>Observaciones</label><textarea id="f_obs">${esc(F.obs)}</textarea>
-   <label>Foto ${res !== 'Apto' ? '<b style="color:var(--rojo)">(obligatoria: hay desvíos)</b>' : '(opcional)'}</label><input id="f_foto" type="file" accept="image/*" capture="environment">
-   ${F.foto ? `<img class="foto" src="${F.foto}" alt="foto"><button class="btn blk" data-act="quitarFoto" style="margin-top:6px">Quitar foto</button>` : ''}
+   <div class="fila"><div><label>N° de tarjeta</label><input id="f_tj" value="${esc(F.tarjetaObs)}" placeholder="${esc(e.tarjeta || '')}"></div><div><label>Altura medida (m)</label><input id="f_altura" inputmode="decimal" value="${esc(F.altura)}"></div></div></details>` : ''}
+   <details class="mas" ${F.resultadoManual ? 'open' : ''}><summary>Corregir el resultado a mano</summary><select id="f_res"><option value="">Automático</option>${['Apto', 'Apto con observaciones', 'No apto'].map(o => `<option ${F.resultadoManual === o ? 'selected' : ''}>${o}</option>`).join('')}</select></details>
   </div>
-  <div class="card"><h2>Resultado</h2><div class="res ${res === 'Apto' ? 'Apto' : res === 'No apto' ? 'No' : 'Obs'}">${esc(res)}</div>
-   <label>Corregir resultado (solo si corresponde)</label><select id="f_res"><option value="">Automático</option>${['Apto', 'Apto con observaciones', 'No apto'].map(o => `<option ${F.resultadoManual === o ? 'selected' : ''}>${o}</option>`).join('')}</select>
-   <p></p>${faltan ? `<div class="aviso a">Faltan ${faltan} ítems por responder.</div>` : ''}${!faltan && res !== 'Apto' && !F.foto ? '<div class="aviso r">Con desvíos la foto es obligatoria: sacá una foto del problema.</div>' : ''}
-   <button class="btn pri blk" data-act="guardarRel" ${faltan || (res !== 'Apto' && !F.foto) ? 'disabled' : ''}>Guardar relevamiento</button></div>`;
+  <div class="barrares"><div><small class="muted">Resultado</small><b class="r${res === 'Apto' ? 'v' : res === 'No apto' ? 'r' : 'a'}">${esc(res)}</b>${motivo ? `<small class="muted">${motivo}</small>` : ''}</div>
+   <button class="btn pri" data-act="guardarRel" ${motivo ? 'disabled' : ''}>${sig ? 'Guardar y siguiente →' : 'Guardar'}</button></div>`;
 }
 function leerCamposForm() {
   const F = S.F; if (!F || !$('#f_obs')) return;
@@ -763,8 +889,11 @@ async function guardarRelevamiento() {
     medidas: (MEDIDAS[e.equipo] || []).map(m => ({ t: m.t, u: m.u, v: F.medidas[m.k] || '' }))
   });
   await recargarCola();
-  const eraAud = F.auditoria; S.F = null; if (eraAud) { S.vista = 'panel'; S.sub = 'cc'; } else { S.vista = 'relevar'; S.sector = e.sector; S.q = ''; } render(); scrollTo(0, 0);
-  toast(navigator.onLine ? 'Guardado. Enviando…' : 'Guardado en el teléfono. Se envía cuando haya señal.');
+  const eraAud = F.auditoria; S.F = null;
+  const sig = !eraAud ? proximoPend(e.sector, e.id) : null;
+  if (sig) { S.ficha = String(sig.id); abrirFormulario(sig.id); toast('Guardado ✓ · ahora el N° ' + sig.id + (sig.ubicacion ? ' (' + sig.ubicacion + ')' : ''), 3500); }
+  else { if (eraAud) { S.vista = 'panel'; S.sub = 'cc'; } else { S.vista = 'relevar'; S.sector = e.sector; S.q = ''; } render(); scrollTo(0, 0);
+    toast(navigator.onLine ? 'Guardado. Enviando…' : 'Guardado en el teléfono. Se envía cuando haya señal.'); }
   sincronizar(true);
 }
 async function procesarFoto(file) {
@@ -840,33 +969,108 @@ function caja(k, z, pos) {
   const pad = 0.02; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(1, x1 + pad); y1 = Math.min(1, y1 + pad);
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
+// Filtros de estado del plano
+const FILTROS_PLANO = [['', 'Todos'], ['pend', 'Pendientes'], ['obs', 'Con obs.'], ['no', 'No aptos'], ['venc', 'Vencidos'], ['rec', 'En recarga']];
+function cumpleFiltro(e, r, f) {
+  if (!f) return true;
+  const c = colorPin(e, r);
+  return f === 'pend' ? !r && e.estado !== 'En recarga' : f === 'obs' ? c === 'a' : f === 'no' ? c === 'r' && e.estado !== 'En recarga' : f === 'venc' ? !!vencidoEq(e) : f === 'rec' ? e.estado === 'En recarga' : true;
+}
 function resumenZona(k, z) {
-  const rel = relevados(), l = activos().filter(e => planoDe(e) === k && zonaDe(e, k) === z).sort(ordenId);
+  const rel = relevados(), l = activos().filter(e => planoDe(e) === k && zonaDe(e, k) === z);
   const n = { r: 0, no: 0, venc: 0, rec: 0 };
   l.forEach(e => { const r = rel.get(String(e.id)); if (r) { n.r++; if (r[r.length - 1].resultado === 'No apto') n.no++; } if (vencidoEq(e)) n.venc++; if (e.estado === 'En recarga') n.rec++; });
-  return `<div class="card"><div class="fila" style="align-items:center"><h2 style="margin:0;flex:3">${esc(nombreZona(z, k))}</h2><button class="btn" data-act="zonaFuera">Ver plano completo</button></div>
-   <p><span class="chip g">${l.length} equipos</span> <span class="chip v">Relevados: ${n.r}</span> <span class="chip g">Pendientes: ${l.length - n.r}</span>${n.no ? ` <span class="chip r">No aptos: ${n.no}</span>` : ''}${n.venc ? ` <span class="chip r">Vencidos: ${n.venc}</span>` : ''}${n.rec ? ` <span class="chip b">En recarga: ${n.rec}</span>` : ''}</p>
-   <ul class="lista">${l.map(e => { const r = rel.get(String(e.id)); return `<li data-ext="${esc(e.id)}"><div class="t"><b>${e.equipo && e.equipo !== 'Extintor' ? esc(e.equipo) + ' ' : ''}N° ${esc(e.id)}</b><small>${esc(e.ubicacion)} · ${esc(tipoTxt(e))}</small></div>${vencidoEq(e) ? '<span class="chip r">Vencido</span> ' : ''}${chipEstado(e, r)}</li>`; }).join('')}</ul></div>`;
+  const vis = l.filter(e => cumpleFiltro(e, rel.get(String(e.id)), S.fPlano)).sort((a, b) => (!!rel.get(String(a.id)) - !!rel.get(String(b.id))) || ordenId(a, b));
+  const pct = l.length ? Math.round(n.r * 100 / l.length) : 0;
+  return `<div class="card"><h2 style="margin:0 0 6px">${esc(nombreZona(z, k))} <small class="muted" style="font-weight:400">· ${n.r} de ${l.length} relevados</small></h2>
+   <div class="barra" style="margin-bottom:8px"><i style="width:${pct}%"></i></div>
+   <p style="margin:0 0 8px">${l.length - n.r ? `<span class="chip g">Pendientes: ${l.length - n.r}</span> ` : ''}${n.no ? `<span class="chip r">No aptos: ${n.no}</span> ` : ''}${n.venc ? `<span class="chip r">Vencidos: ${n.venc}</span> ` : ''}${n.rec ? `<span class="chip b">En recarga: ${n.rec}</span>` : ''}</p>
+   <p class="muted" style="margin:0 0 8px">Primero los pendientes. Tocá uno para verlo en el plano.</p>
+   <ul class="lista">${vis.map(e => { const r = rel.get(String(e.id)); return `<li data-pinsel="${esc(e.id)}" class="${S.pinSel === String(e.id) ? 'sel' : ''}"><div class="t"><b>${e.equipo && e.equipo !== 'Extintor' ? esc(e.equipo) + ' ' : ''}N° ${esc(e.id)}</b><small>${esc(e.ubicacion)} · ${esc(tipoTxt(e))}</small></div>${vencidoEq(e) ? '<span class="chip r">Vencido</span> ' : ''}${chipEstado(e, r)}</li>`; }).join('') || '<p class="muted">Ningún equipo de esta zona coincide con el filtro.</p>'}</ul></div>`;
+}
+function hojaPin(id, rel) {
+  const e = buscarEq(id); if (!e) return '';
+  const r = rel.get(String(e.id)), ult = r ? r[r.length - 1] : null;
+  return `<div class="hojapin"><div class="fila" style="align-items:flex-start;gap:8px"><div style="flex:1;min-width:0"><b style="font-size:17px">${e.equipo && e.equipo !== 'Extintor' ? esc(e.equipo) + ' ' : ''}N° ${esc(e.id)}</b> ${chipEstado(e, r)}${vencidoEq(e) ? ' <span class="chip r">Vencido</span>' : ''}
+     <div class="muted">${esc(e.ubicacion || '—')} · ${esc(tipoTxt(e))}</div>
+     <div class="muted">${(e.equipo || 'Extintor') === 'Extintor' ? `Carga ${fmtMes(e.vencCarga)} · PH ${fmtMes(e.vencPH)} · ` : ''}${ult ? 'Relevado por ' + esc(ult.relevador) : e.ultimoControl ? 'Último control ' + fmtF(e.ultimoControl) : 'Sin controles'}</div></div>
+     <button class="btn" data-act="cerrarPin" aria-label="Cerrar" style="flex:none;min-height:38px;width:42px;padding:0">✕</button></div>
+    <div class="fila" style="margin-top:8px"><button class="btn pri" data-act="relevarPin">Relevar</button><button class="btn" data-act="fichaPin">Ficha</button>${esSup() ? `<button class="btn" data-act="ubicarPin">Reubicar</button>` : ''}</div></div>`;
+}
+// Plano, vista principal: pestañas de planta, recorte del área elegida y áreas ordenadas por atraso
+const PLANO_CORTO = { 'cr-pb': 'C.R PB', 'cr-pa': 'C.R PA', 'cim-pb': 'C.I.M PB', 'general-pa': 'PA general', 'subsuelos': 'Subsuelos' };
+function dimPlano(k) {
+  S.dimPl = S.dimPl || {};
+  if (!S.dimPl[k] && srcPlano(k) && !S.dimPl['_' + k]) { S.dimPl['_' + k] = 1; const i = new Image(); i.onload = () => { S.dimPl[k] = [i.naturalWidth, i.naturalHeight]; if (S.vista === 'plano') { const y = scrollY; render(); scrollTo(0, y); } }; i.src = srcPlano(k); }
+  return S.dimPl[k] || [2482, 1755];
 }
 function vPlano() {
-  const k = S.planoSel, pos = posiciones(k), rel = relevados();
+  if (S.plAmp) return vPlanoAmp();
+  const k = S.planoSel, pos = posiciones(k), rel = relevados(), rondas = estadoRondas();
+  const eqs = activos().filter(e => planoDe(e) === k);
+  const zs = {}; eqs.forEach(e => { const z = zonaDe(e, k); if (z) (zs[z] = zs[z] || []).push(e); });
+  const rondaDe = l => { const secs = new Set(l.map(e => e.sector)); return rondas.filter(r => secs.has(r.sector)); };
+  const info = Object.keys(zs).map(z => { const l = zs[z], h = l.filter(e => rel.get(String(e.id))).length, a = alertasDe(l, rel), ro = rondaDe(l);
+    return { z, l, h, t: l.length, a, roV: ro.some(r => r.estado === 'Vencida'), roP: ro.some(r => r.estado === 'Por vencer') }; })
+    .sort((a, b) => (b.roV - a.roV) || (a.h / a.t - b.h / b.t) || (b.a.venc - a.a.venc) || a.z.localeCompare(b.z, 'es', { numeric: true }));
+  if (S.zona && !zs[S.zona]) S.zona = null;
+  const zona = S.zona || (info[0] && info[0].z), sel = info.find(x => x.z === zona); S.zona = sel ? sel.z : null;
+  const tabs = `<div class="seg plseg">${PLANOS.map(p => `<button data-plano="${p.k}" class="${p.k === k ? 'act' : ''}">${PLANO_CORTO[p.k] || p.t}</button>`).join('')}</div>`;
+  if (!srcPlano(k)) return tabs + `<div class="aviso b">Este plano todavía no está en el teléfono. Se descarga al sincronizar con señal (los planos no son públicos: se bajan solo con tu usuario).</div>`;
+  if (!sel) return tabs + '<p class="muted">No hay equipos en este plano.</p>';
+  // Recorte del área
+  const cz = caja(k, sel.z, pos), [W, H] = dimPlano(k);
+  let corte = `<div class="aviso b" style="margin:0">Los equipos de esta zona todavía no están ubicados en el plano.${esSup() ? ' Usá "Ampliar plano" → "Ubicar equipos".' : ''}</div>`;
+  if (cz) {
+    const cw = cz.w * W, ch = cz.h * H, maxH = 280, ancho = Math.round(maxH * cw / ch);
+    const pins = sel.l.filter(e => pos.has(String(e.id))).map(e => { const q = pos.get(String(e.id)), r = rel.get(String(e.id)), id = String(e.id);
+      return `<button class="pin ${colorPin(e, r)}${q.aprox ? ' aprox' : ''}${vencidoEq(e) ? ' venc' : ''}${S.pinSel === id ? ' sel' : ''}" style="left:${((q.x - cz.x) / cz.w * 100).toFixed(2)}%;top:${((q.y - cz.y) / cz.h * 100).toFixed(2)}%" data-pk="${esc(id)}" aria-label="Equipo ${esc(id)}">${esc(id)}</button>`; }).join('');
+    corte = `<div class="corte" style="aspect-ratio:${cw.toFixed(0)}/${ch.toFixed(0)};width:min(100%, ${ancho}px)"><img src="${srcPlano(k)}" alt="Plano de ${esc(nombreZona(sel.z, k))}" draggable="false" style="width:${(100 / cz.w).toFixed(3)}%;left:${(-cz.x / cz.w * 100).toFixed(3)}%;top:${(-cz.y / cz.h * 100).toFixed(3)}%">${pins}</div>`;
+  }
+  const a = sel.a, pend = sel.t - sel.h;
+  const lista = sel.l.slice().sort((x, y) => (!!rel.get(String(x.id)) - !!rel.get(String(y.id))) || ordenId(x, y));
+  return tabs + `<div class="card zonasel"><div class="fila2" style="align-items:baseline;margin-bottom:8px"><b style="font-size:16px">${esc(nombreZona(sel.z, k))} · ${sel.h} de ${sel.t}</b><button class="lnk" data-act="plAmp">Ampliar plano</button></div>
+    ${corte}
+    <div class="chips">${pend ? `<span class="chip g">${pend} pendiente${pend > 1 ? 's' : ''}</span>` : '<span class="chip v">Completa</span>'}${a.venc ? `<span class="chip r">${a.venc} vencido${a.venc > 1 ? 's' : ''}</span>` : ''}${a.no ? `<span class="chip r">${a.no} no apto${a.no > 1 ? 's' : ''}</span>` : ''}${a.prox ? `<span class="chip a">${a.prox} vence${a.prox > 1 ? 'n' : ''} pronto</span>` : ''}</div>
+    ${S.pinSel && sel.l.some(e => String(e.id) === S.pinSel) ? hojaPin(S.pinSel, rel) : ''}
+    <details class="mas"><summary>Ver los ${sel.t} equipos del área</summary><ul class="lista" style="margin-top:8px">${lista.map(e => filaEquipo(e, rel)).join('')}</ul></details>
+    <div class="fila" style="margin-top:8px"><button class="btn" data-act="imprimirPlanoZona">Imprimir área</button>${pend ? `<button class="btn pri" data-relevar="${esc(lista[0].id)}">Relevar pendientes</button>` : ''}</div></div>
+  <div class="fila2" style="align-items:baseline;margin:6px 0 8px"><h2 style="margin:0;font-size:16px">Todas las áreas</h2><small class="muted">Más atrasadas primero</small></div>
+  <ul class="lista">${info.map(x => { const p = Math.round(x.h * 100 / x.t), bg = x.a.venc || x.a.no || x.roV ? '#fde4e1' : x.a.prox || x.roP ? '#fff0d6' : p === 100 ? '#e3f4e8' : '#ececec';
+    const det = [x.roV ? '<b style="color:var(--rojo2)">Ronda vencida</b>' : '', x.h === x.t ? 'Completa' : x.h ? `${x.t - x.h} pendientes` : 'Sin relevar', x.a.venc ? `<b style="color:var(--rojo2)">${x.a.venc} vencido${x.a.venc > 1 ? 's' : ''}</b>` : '', x.a.prox ? `${x.a.prox} vence${x.a.prox > 1 ? 'n' : ''} pronto` : ''].filter(Boolean).join(' · ');
+    return `<li data-zsel="${esc(x.z)}" class="area${x.z === sel.z ? ' sel' : ''}"><span class="cod" style="background:${bg}">${esc(usaAreas(k) ? x.z : x.z.replace(/^C\.?[RI]\.?M?\.? · /, '').slice(0, 3).toUpperCase())}</span><div class="t"><div class="fila2"><b>${esc(nombreZona(x.z, k))}</b><span class="muted">${x.h}/${x.t}</span></div><div class="barra fina"><i style="width:${p}%"></i></div><small>${det}</small></div></li>`; }).join('')}</ul>`;
+}
+function vPlanoAmp() {
+  const k = S.planoSel, pos = posiciones(k), rel = relevados(), f = S.fPlano || '';
   const eqs = activos().filter(e => planoDe(e) === k), sinUb = eqs.filter(e => !pos.has(String(e.id)));
   const aprox = [...pos.values()].filter(p => p.aprox).length;
   const zona = S.zona, cz = zona ? caja(k, zona, pos) : null;
+  const ambito = zona ? eqs.filter(e => zonaDe(e, k) === zona) : eqs;
+  const cuenta = id => ambito.filter(e => cumpleFiltro(e, rel.get(String(e.id)), id)).length;
   const pins = eqs.filter(e => pos.has(String(e.id)) && (!zona || zonaDe(e, k) === zona)).map(e => {
-    const p = pos.get(String(e.id)), r = rel.get(String(e.id));
-    return `<button class="pin ${colorPin(e, r)}${p.aprox ? ' aprox' : ''}${vencidoEq(e) ? ' venc' : ''}${S.ubicar === String(e.id) || S.foco === String(e.id) ? ' sel' : ''}" style="left:${(p.x * 100).toFixed(3)}%;top:${(p.y * 100).toFixed(3)}%" data-pin="${esc(e.id)}" title="${esc(e.id + ' · ' + e.ubicacion)}">${esc(e.id)}</button>`;
+    const p = pos.get(String(e.id)), r = rel.get(String(e.id)), id = String(e.id);
+    return `<button class="pin ${colorPin(e, r)}${p.aprox ? ' aprox' : ''}${vencidoEq(e) ? ' venc' : ''}${cumpleFiltro(e, r, f) ? '' : ' tenue'}${S.ubicar === id || S.foco === id || S.pinSel === id ? ' sel' : ''}" style="left:${(p.x * 100).toFixed(3)}%;top:${(p.y * 100).toFixed(3)}%" data-pin="${esc(id)}" title="${esc(id + ' · ' + e.ubicacion)}">${esc(id)}</button>`;
   }).join('');
-  return `<div class="tabs">${PLANOS.map(p => `<button data-plano="${p.k}" class="${p.k === k ? 'act' : ''}">${p.t}</button>`).join('')}</div>
-  <div class="fila" style="margin-bottom:8px;align-items:center"><button class="btn" data-zoom="-1">−</button><button class="btn" data-zoom="0">Ajustar</button><button class="btn" data-zoom="1">+</button>
-   ${esSup() ? `<button class="btn ${S.modoUbicar ? 'pri' : ''}" data-act="modoUbicar">${S.modoUbicar ? 'Ubicando…' : 'Ubicar'}</button>` : ''}<button class="btn" data-act="imprimirPlano">Imprimir</button></div>
+  const pend = pk => activos().filter(e => planoDe(e) === pk && !rel.get(String(e.id))).length;
+  const zchip = z => { const l = eqs.filter(e => zonaDe(e, k) === z), n = l.filter(e => rel.get(String(e.id))).length, pc = l.length ? Math.round(n * 100 / l.length) : 0;
+    return `<button data-zona="${esc(z)}" class="${zona === z ? 'act' : ''}" style="${zona === z ? '' : `background:linear-gradient(90deg,#e3f4e8 ${pc}%,#fff ${pc}%)`}">${esc(usaAreas(k) ? z : z.replace(/^C\.?[RI]\.?M?\.? · /, ''))} <small>${n}/${l.length}</small></button>`; };
+  return `<div class="plbar"><select id="pl_sel" aria-label="Plano">${PLANOS.map(p => `<option value="${p.k}" ${p.k === k ? 'selected' : ''}>${p.t} (${pend(p.k)} pend.)</option>`).join('')}</select>
+    <input id="pl_q" list="dl_plq" inputmode="search" placeholder="Buscar N°" aria-label="Buscar equipo por número"><datalist id="dl_plq">${activos().map(e => `<option value="${esc(e.id)}">${esc(e.ubicacion || '')}</option>`).join('')}</datalist></div>
+  <div class="tabs filtros">${FILTROS_PLANO.map(([id, t]) => { const n = id ? cuenta(id) : ambito.length; return !id || n ? `<button data-fplano="${id}" class="${f === id ? 'act' : ''}">${t} <small>${n}</small></button>` : ''; }).join('')}</div>
+  <div class="tabs zonas">${zonasPlano(k).filter(z => caja(k, z, pos)).map(zchip).join('')}</div>
   ${S.modoUbicar ? `<div class="aviso b">${S.ubicar ? `Tocá en el plano el lugar exacto del <b>N° ${esc(S.ubicar)}</b>.` : 'Elegí un puesto (tocando su pin o de la lista) y después tocá su lugar en el plano.'}
-    ${sinUb.length || aprox ? `<select id="ub_sel" style="margin-top:8px"><option value="">Puestos sin ubicación exacta (${sinUb.length + aprox})</option>${eqs.filter(e => !pos.has(String(e.id)) || pos.get(String(e.id)).aprox).map(e => `<option value="${esc(e.id)}" ${S.ubicar === String(e.id) ? 'selected' : ''}>${esc(e.id)} · ${esc(e.ubicacion)}</option>`).join('')}</select>` : ''}</div>` : ''}
-  <div class="tabs zonas">${zonasPlano(k).filter(z => caja(k, z, pos)).map(z => `<button data-zona="${esc(z)}" class="${zona === z ? 'act' : ''}">${esc(usaAreas(k) ? z : z.replace(/^C\.?[RI]\.?M?\.? · /, ''))}</button>`).join('')}</div>
-  ${srcPlano(k) ? `<div id="pv"><div id="pvi" class="${S.zoom < 2.5 ? 'lejos' : ''}${S.modoUbicar ? ' ubicando' : ''}" style="width:${S.zoom * 100}%"><img src="${srcPlano(k)}" alt="Plano ${esc(k)}" draggable="false">${cz ? `<svg class="velo" viewBox="0 0 1000 1000" preserveAspectRatio="none"><path fill-rule="evenodd" d="M0 0H1000V1000H0Z M${cz.x * 1000} ${cz.y * 1000}h${cz.w * 1000}v${cz.h * 1000}h${-cz.w * 1000}Z"/><rect x="${cz.x * 1000}" y="${cz.y * 1000}" width="${cz.w * 1000}" height="${cz.h * 1000}" fill="none" stroke="#b3261e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>` : ''}${pins}</div></div>` : `<div class="aviso b">Este plano todavía no está en el teléfono. Se descarga al sincronizar con señal (los planos no son públicos: se bajan solo con tu usuario).</div>`}
-  <p class="muted" style="margin-top:8px"><span class="chip g">Pendiente</span> <span class="chip v">Apto</span> <span class="chip a">Con obs.</span> <span class="chip r">No apto / sin cobertura</span> <span class="chip b">En recarga</span> · Borde rojo: vencido · Borde punteado: ubicación aproximada por área${aprox ? ` (${aprox})` : ''}. Acercá con + para ver los números.</p>
-  ${zona ? resumenZona(k, zona) : `<p class="muted">Tocá un área del plano o elegí una arriba para ver solo esa zona.</p>`}
-  ${sinUb.length ? `<p class="muted">Sin ubicar en este plano: ${sinUb.length} puesto${sinUb.length > 1 ? 's' : ''}${esSup() ? ' — usá "Ubicar"' : ''}.</p>` : ''}`;
+    ${sinUb.length || aprox ? `<select id="ub_sel" style="margin-top:8px"><option value="">Puestos sin ubicación exacta (${sinUb.length + aprox})</option>${eqs.filter(e => !pos.has(String(e.id)) || pos.get(String(e.id)).aprox).map(e => `<option value="${esc(e.id)}" ${S.ubicar === String(e.id) ? 'selected' : ''}>${esc(e.id)} · ${esc(e.ubicacion)}</option>`).join('')}</select>` : ''}
+    <button class="btn blk" data-act="modoUbicar" style="margin-top:8px">Terminar de ubicar</button></div>` : ''}
+  ${srcPlano(k) ? `<div id="pvwrap"><div id="pv" class="${S.zoom <= 1 && !zona ? 'ajust' : ''}"><div id="pvi" class="${S.zoom < 2.5 ? 'lejos' : ''}${S.modoUbicar ? ' ubicando' : ''}" style="width:${S.zoom * 100}%"><img src="${srcPlano(k)}" alt="Plano ${esc(k)}" draggable="false">${cz ? `<svg class="velo" viewBox="0 0 1000 1000" preserveAspectRatio="none"><path fill-rule="evenodd" d="M0 0H1000V1000H0Z M${cz.x * 1000} ${cz.y * 1000}h${cz.w * 1000}v${cz.h * 1000}h${-cz.w * 1000}Z"/><rect x="${cz.x * 1000}" y="${cz.y * 1000}" width="${cz.w * 1000}" height="${cz.h * 1000}" fill="none" stroke="#b3261e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>` : ''}${pins}</div></div>
+    <div class="plctl"><button data-zoom="1" aria-label="Acercar">+</button><button data-zoom="-1" aria-label="Alejar">−</button><button data-zoom="0" aria-label="Ajustar">⤢</button><button data-act="plAmpCerrar" aria-label="Cerrar plano ampliado">✕</button></div>
+    ${zona ? `<div class="plzona">${esc(nombreZona(zona, k))}<button data-act="zonaFuera" aria-label="Ver plano completo">✕</button></div>` : ''}
+    ${S.zoom < 2.5 && !S.modoUbicar ? `<div class="plhint">${zona ? 'Acercá (+ o con dos dedos) para tocar los equipos' : 'Tocá un área para verla de cerca'}</div>` : ''}</div>`
+    : `<div class="aviso b">Este plano todavía no está en el teléfono. Se descarga al sincronizar con señal (los planos no son públicos: se bajan solo con tu usuario).</div>`}
+  ${S.pinSel && !S.modoUbicar ? hojaPin(S.pinSel, rel) : ''}
+  <div class="fila placc">${esSup() && !S.modoUbicar ? `<button class="btn" data-act="modoUbicar">Ubicar equipos</button>` : ''}<button class="btn" data-act="imprimirPlano">Imprimir${zona ? ' esta zona' : ''}</button></div>
+  <details class="ref"><summary>Referencias</summary><p class="muted"><span class="chip g">Pendiente</span> <span class="chip v">Apto</span> <span class="chip a">Con obs.</span> <span class="chip r">No apto / sin cobertura</span> <span class="chip b">En recarga</span><br>Borde rojo: vencido · Borde punteado: ubicación aproximada por área${aprox ? ` (${aprox})` : ''}. Los equipos que no coinciden con el filtro quedan atenuados.</p></details>
+  ${zona ? resumenZona(k, zona) : ''}
+  ${sinUb.length ? `<p class="muted">Sin ubicar en este plano: ${sinUb.length} puesto${sinUb.length > 1 ? 's' : ''}${esSup() ? ' — usá "Ubicar equipos"' : ''}.</p>` : ''}`;
 }
 function ajustarPlano(prev) {
   const pv = $('#pv'); if (!pv) return;
@@ -891,9 +1095,40 @@ function ajustarPlano(prev) {
 function zoomPlano(d) {
   const pv = $('#pv'); if (!pv) return;
   const cx = (pv.scrollLeft + pv.clientWidth / 2) / pv.scrollWidth, cy = (pv.scrollTop + pv.clientHeight / 2) / pv.scrollHeight;
+  if (d === 0 && S.zona) { S.enfocarZona = true; render(); return; }
   S.zoom = d === 0 ? 1 : Math.max(1, Math.min(8, S.zoom * (d > 0 ? 1.6 : 1 / 1.6))); S.foco = null;
   render(); const p2 = $('#pv'); p2.scrollLeft = cx * p2.scrollWidth - p2.clientWidth / 2; p2.scrollTop = cy * p2.scrollHeight - p2.clientHeight / 2;
 }
+function enfocarEquipo(id, buscar) {
+  const e = S.padron.find(x => String(x.id).toLowerCase() === String(id).toLowerCase());
+  if (!e) return toast('No hay ningún equipo con el N° ' + id);
+  const k = planoDe(e), nuevo = k !== S.planoSel;
+  S.planoSel = k; S.pinSel = String(e.id); S.foco = String(e.id);
+  if (buscar || nuevo) S.zona = null;
+  if (!posiciones(k).has(String(e.id))) { S.foco = null; if (nuevo) S.zoom = 1; toast('El N° ' + e.id + ' todavía no tiene ubicación en el plano' + (esSup() ? ': usá "Reubicar"' : ''), 4000); }
+  else if (S.zoom < 3) S.zoom = 3;
+  render(); if (!buscar) { const pv = $('#pv'); if (pv) pv.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  setTimeout(() => { S.foco = null; }, 0);
+}
+// Zoom con dos dedos (y Ctrl + rueda en la computadora), manteniendo el punto bajo los dedos
+(() => {
+  const ptr = new Map(); let ini = null;
+  const aplicar = (z, cx, cy) => {
+    const pv = $('#pv'), pvi = $('#pvi'); if (!pv || !pvi) return;
+    z = Math.max(1, Math.min(8, z)); const r = pv.getBoundingClientRect(), ox = cx - r.left, oy = cy - r.top;
+    const fx = (pv.scrollLeft + ox) / pvi.clientWidth, fy = (pv.scrollTop + oy) / pvi.clientHeight;
+    S.zoom = z; pvi.style.width = z * 100 + '%'; pvi.classList.toggle('lejos', z < 2.5);
+    pv.scrollLeft = fx * pvi.clientWidth - ox; pv.scrollTop = fy * pvi.clientHeight - oy;
+  };
+  const fin = () => { if (ini) { ini = null; const pv = $('#pv'), prev = pv ? [pv.scrollLeft, pv.scrollTop] : null; render(); ajustarPlano(prev); } };
+  document.addEventListener('pointerdown', ev => { if (!ev.target.closest || !ev.target.closest('#pv')) return; ptr.set(ev.pointerId, ev);
+    if (ptr.size === 2) { const [a, b] = [...ptr.values()]; ini = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: S.zoom }; } });
+  document.addEventListener('pointermove', ev => { if (!ptr.has(ev.pointerId)) return; ptr.set(ev.pointerId, ev);
+    if (ini && ptr.size === 2) { const [a, b] = [...ptr.values()]; aplicar(ini.z * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / ini.d, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2); } });
+  const quitar = ev => { if (!ptr.has(ev.pointerId)) return; ptr.delete(ev.pointerId); if (ptr.size < 2) { if (ini) { S.sinClick = Date.now(); } fin(); } };
+  document.addEventListener('pointerup', quitar); document.addEventListener('pointercancel', quitar);
+  document.addEventListener('wheel', ev => { if (!ev.ctrlKey || !ev.target.closest || !ev.target.closest('#pv')) return; ev.preventDefault(); aplicar(S.zoom * Math.exp(-ev.deltaY / 300), ev.clientX, ev.clientY); clearTimeout(aplicar.t); aplicar.t = setTimeout(() => { const pv = $('#pv'), prev = [pv.scrollLeft, pv.scrollTop]; render(); ajustarPlano(prev); }, 250); }, { passive: false });
+})();
 function elegirZona(z) {
   if (!caja(S.planoSel, z, posiciones(S.planoSel))) return toast('Esta zona todavía no tiene equipos ubicados en el plano' + (esSup() ? ': usá "Ubicar"' : ''), 4000);
   S.zona = z; S.foco = null; S.enfocarZona = true; render();
@@ -902,12 +1137,13 @@ async function clickPlano(ev) {
   const pin = ev.target.closest('[data-pin]');
   if (pin) {
     if (S.modoUbicar) { S.ubicar = pin.dataset.pin; S.foco = null; render(); return; }
-    S.ficha = pin.dataset.pin; S.volverA = 'plano'; S.vista = 'ficha'; render(); scrollTo(0, 0); return;
+    S.pinSel = pin.dataset.pin; S.foco = null; const pv = $('#pv'), prev = pv ? [pv.scrollLeft, pv.scrollTop] : null; render(); ajustarPlano(prev); return;
   }
   const r = $('#pvi').getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
   if (!S.modoUbicar) {
     const pos = posiciones(S.planoSel);
     const hits = zonasPlano(S.planoSel).map(z => ({ z, c: caja(S.planoSel, z, pos) })).filter(o => o.c && x >= o.c.x && x <= o.c.x + o.c.w && y >= o.c.y && y <= o.c.y + o.c.h).sort((a, b) => a.c.w * a.c.h - b.c.w * b.c.h);
+    if (S.pinSel) { S.pinSel = null; const pv = $('#pv'), prev = [pv.scrollLeft, pv.scrollTop]; render(); ajustarPlano(prev); return; }
     if (hits.length && hits[0].z !== S.zona) { elegirZona(hits[0].z); } else if (!hits.length && S.zona) { S.zona = null; S.zoom = 1; render(); }
     return;
   }
@@ -962,12 +1198,44 @@ function cerrarScanner() { clearTimeout(scanTimer); if (scanStream) scanStream.g
 // ── Panel
 function vPanel() {
   const enRec = S.padron.filter(e => e.estado === 'En recarga');
-  let tabs = [['avance', 'Avance'], ['rondas', 'Rondas'], ['venc', 'Vencimientos'], ['rec', 'Recargas' + (enRec.length ? ` (${enRec.length})` : '')], ['nc', 'No conformidades'], ['dup', 'Duplicados' + (S.panel && S.panel.duplicados.length ? ` (${S.panel.duplicados.length})` : '')]];
+  let tabs = [['resumen', 'Resumen'], ['avance', 'Avance'], ['rondas', 'Rondas'], ['venc', 'Vencimientos'], ['rec', 'Recargas' + (enRec.length ? ` (${enRec.length})` : '')], ['nc', 'No conformidades'], ['dup', 'Duplicados' + (S.panel && S.panel.duplicados.length ? ` (${S.panel.duplicados.length})` : '')]];
   if (esSup()) { const pend = S.panel && S.panel.auditorias ? S.panel.auditorias.filter(a => a.estado === 'Pendiente').length : 0; tabs.push(['cc', 'Control cruzado' + (pend ? ` (${pend})` : '')], ['ind', 'Indicadores']); }
   if (esProv()) tabs = tabs.filter(t => ['rondas', 'venc', 'rec'].includes(t[0]));
   if (!tabs.some(t => t[0] === S.sub)) S.sub = tabs[0][0];
   const hora = S.panel && S.panel.hora ? `<p class="muted">Datos del servidor al ${fmtFH(S.panel.hora)}${navigator.onLine ? '' : ' (sin conexión)'}.</p>` : '<div class="aviso a">Sincronizá con conexión para ver los datos de todos los relevadores.</div>';
-  return `<div class="tabs">${tabs.map(t => `<button data-sub="${t[0]}" class="${S.sub === t[0] ? 'act' : ''}">${t[1]}</button>`).join('')}</div>${hora}` + ({ avance: pAvance, rondas: pRondas, venc: pVenc, rec: pRec, nc: pNC, dup: pDup, ind: pInd, cc: pCC }[S.sub])();
+  return `<div class="tabs">${tabs.map(t => `<button data-sub="${t[0]}" class="${S.sub === t[0] ? 'act' : ''}">${t[1]}</button>`).join('')}</div>${S.sub === 'resumen' ? '' : hora}` + ({ resumen: pResumen, avance: pAvance, rondas: pRondas, venc: pVenc, rec: pRec, nc: pNC, dup: pDup, ind: pInd, cc: pCC }[S.sub])();
+}
+function pResumen() {
+  const rel = relevados(), act = activos(), h = act.filter(e => rel.get(String(e.id))).length, p = act.length ? Math.round(h * 100 / act.length) : 0;
+  // Ritmo: controles de esta campaña en los últimos 7 días
+  const hace7 = Date.now() - 7 * 86400000; let ult7 = 0; rel.forEach(l => { if (l.some(x => new Date(x.fecha).getTime() >= hace7)) ult7++; });
+  const resta = act.length - h, porDia = ult7 / 7, fin = porDia > 0 ? new Date(Date.now() + resta / porDia * 86400000) : null;
+  const ritmo = !resta ? '¡Campaña completa!' : fin ? `Al ritmo de los últimos 7 días (${ult7} controles) terminan el ${fin.toLocaleDateString('es-AR')}` : 'Sin controles en los últimos 7 días';
+  const lv = listaVencimientos(), venc = lv.filter(x => x.d < 0 && x.tipo !== 'Vida útil'), prox = lv.filter(x => x.d >= 0 && x.tipo !== 'Vida útil');
+  const mesPico = (() => { const c = {}; prox.forEach(x => { const m = String(x.fecha).slice(0, 7); c[m] = (c[m] || 0) + 1; }); const k = Object.keys(c).sort((a, b) => c[b] - c[a])[0]; return k ? new Date(k + '-15').toLocaleDateString('es-AR', { month: 'long' }) : ''; })();
+  const nc = (S.panel && S.panel.nc || []).filter(n => n.estado === 'Abierta'), ncViejas = nc.filter(n => diasHasta(String(n.fecha).slice(0, 10)) < -15).length;
+  const rec = S.padron.filter(e => e.estado === 'En recarga'), sinProv = rec.filter(e => !e.provisorio);
+  const kpi = (n, t, sub, col, sub2) => `<button class="kp" data-sub="${sub2}"><span style="color:${col}">${n}</span><b>${t}</b><small>${sub}</small></button>`;
+  const at = [];
+  sinProv.forEach(e => at.push(['!', '#fde4e1', `N° ${esc(e.id)} sin cobertura`, `Retirado ${fmtF(e.fechaRetiro)} sin provisorio · ${esc(e.ubicacion || '')}`, `data-ext="${esc(e.id)}"`, 'Ver']));
+  estadoRondas().filter(r => r.estado === 'Vencida').forEach(r => at.push(['R', '#fde4e1', `Ronda vencida · ${esc(r.sector)}`, `${r.responsable ? 'Responsable: ' + esc(r.responsable) : 'Sin responsable'} · ${r.alDia} de ${r.total} al día`, `data-sub="rondas"`, 'Ver']));
+  venc.slice(0, 3).forEach(x => at.push(['V', '#fde4e1', `N° ${esc(x.e.id)} · ${x.tipo} vencida`, `${fmtMes(x.fecha)} · ${esc(x.e.sector || '')}`, `data-ext="${esc(x.e.id)}"`, 'Ver']));
+  rec.filter(e => e.provisorio && -diasHasta(e.fechaRetiro) > S.diasRecarga).forEach(e => at.push(['⏱', '#fff0d6', `N° ${esc(e.id)} demorado en recarga`, `Retirado ${fmtF(e.fechaRetiro)}`, `data-sub="rec"`, 'Ver']));
+  (S.panel && S.panel.duplicados || []).forEach(d => at.push(['2', '#fff0d6', `Duplicado en N° ${esc(d.id)}`, `${d.registros ? d.registros.length : 2} relevamientos en la campaña`, `data-sub="dup"`, esSup() ? 'Resolver' : 'Ver']));
+  if (ncViejas) at.push(['NC', '#fff0d6', `${ncViejas} no conformidad${ncViejas > 1 ? 'es' : ''} con más de 15 días`, 'Sin acción correctiva cerrada', `data-sub="nc"`, 'Ver']);
+  return `<div class="card"><div class="fila2"><b>Campaña ${esc(S.campana)}</b><span class="muted">${h} de ${act.length} · ${p}%</span></div><div class="barra" style="margin:8px 0 6px"><i style="width:${p}%"></i></div><small class="muted">${ritmo}</small></div>
+  <div class="kps">${kpi(venc.length, 'Vencidos', `${venc.filter(x => x.tipo === 'Prueba hidráulica').length} de PH`, 'var(--rojo2)', 'venc')}${kpi(nc.length, 'NC abiertas', ncViejas ? `${ncViejas} con más de 15 días` : 'al día', 'var(--rojo2)', 'nc')}
+   ${kpi(prox.length, `Vencen en ${S.diasAviso} días`, mesPico ? 'pico en ' + mesPico : '—', 'var(--ambar)', 'venc')}${kpi(rec.length, 'En recarga', sinProv.length ? `<b style="color:var(--rojo2)">${sinProv.length} sin provisorio</b>` : 'todos con provisorio', 'var(--azul)', 'rec')}</div>
+  <div class="card"><h2>Requiere atención</h2>${at.length ? `<ul class="aten">${at.slice(0, 8).map(([ic, bg, t, sub, attr, acc]) => `<li ${attr}><span style="background:${bg}">${ic}</span><div><b>${t}</b><small>${sub}</small></div><a>${acc}</a></li>`).join('')}</ul>` : '<p class="muted">Nada pendiente. 👍</p>'}</div>
+  ${S.panel && S.panel.hora ? `<p class="muted">Datos del servidor al ${fmtFH(S.panel.hora)}${navigator.onLine ? '' : ' (sin conexión)'}.</p>` : '<div class="aviso a">Sincronizá con conexión para ver los datos de todos los relevadores.</div>'}`;
+}
+function bucketsVenc() {
+  const lv = listaVencimientos().filter(x => x.tipo !== 'Vida útil'), out = [{ k: 'venc', t: 'Vencidos', l: lv.filter(x => x.d < 0) }];
+  const d = new Date(hoyISO() + 'T12:00:00');
+  for (let i = 0; i < 6; i++) { const m = new Date(d.getFullYear(), d.getMonth() + i, 1), k = m.getFullYear() + '-' + String(m.getMonth() + 1).padStart(2, '0');
+    const tl = m.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' }).replace(' de ', ' ');
+    out.push({ k, t: tl.charAt(0).toUpperCase() + tl.slice(1), c: m.toLocaleDateString('es-AR', { month: 'short' }).replace('.', ''), l: lv.filter(x => x.d >= 0 && String(x.fecha).slice(0, 7) === k) }); }
+  return out;
 }
 function pAvance() {
   const rel = relevados(), act = activos(); let r = 0, ap = 0, obs = 0, no = 0; const sec = {};
@@ -989,11 +1257,17 @@ function listaVencimientos() {
   return out.sort((a, b) => a.d - b.d);
 }
 function pVenc() {
-  const l = listaVencimientos(), venc = l.filter(x => x.d < 0), prox = l.filter(x => x.d >= 0);
-  const fila = x => `<li data-ext="${esc(x.e.id)}"><div class="t"><b>N° ${esc(x.e.id)} · ${x.tipo}</b><small>${esc(x.e.sector)} · ${esc(x.e.ubicacion)}</small><small>${esc(tipoTxt(x.e))} · cil. ${esc(x.e.serie)}</small></div><span class="chip ${x.d < 0 ? 'r' : 'a'}">${x.tipo === 'Vida útil' ? x.e.vidaUtil : fmtMes(x.fecha)}</span></li>`;
-  return `<div class="fila" style="margin-bottom:12px"><button class="btn" data-act="copiarVenc">Copiar listado</button><button class="btn" data-act="csvVenc">Descargar CSV</button></div>
-  <div class="card"><h2>Vencidos (${venc.length})</h2><ul class="lista">${venc.map(fila).join('') || '<p class="muted">Ninguno.</p>'}</ul></div>
-  <div class="card"><h2>Próximos ${S.diasAviso} días (vida útil: próximos 12 meses) (${prox.length})</h2><ul class="lista">${prox.map(fila).join('') || '<p class="muted">Ninguno.</p>'}</ul></div>`;
+  const b = bucketsVenc(), mx = Math.max(1, ...b.map(x => x.l.length)), sel = b.find(x => x.k === S.mesVenc) || b.find(x => x.l.length) || b[1];
+  const vida = listaVencimientos().filter(x => x.tipo === 'Vida útil');
+  const l = sel.l.slice().sort((a, c) => String(a.e.sector).localeCompare(String(c.e.sector), 'es', { numeric: true }) || ordenId(a.e, c.e));
+  const fila = x => `<li data-ext="${esc(x.e.id)}"><b class="n">${esc(x.e.id)}</b><div><b>${esc(x.e.sector || '')} · ${esc(x.e.ubicacion || '')}</b><small>${esc(tipoTxt(x.e))} · ${x.tipo === 'Prueba hidráulica' ? 'PH' : 'carga'}</small></div><span class="chip ${x.d < 0 ? 'r' : 'a'}">${x.tipo === 'Vida útil' ? x.e.vidaUtil : fmtMes(x.fecha)}</span></li>`;
+  return `<div class="card"><div class="fila2" style="margin-bottom:10px"><b>Cargas y PH por mes</b><small class="muted">Tocá un mes</small></div>
+   <div class="barras">${b.map((x, i) => `<button data-mes="${x.k}" class="${x === sel ? 'act' : ''}" aria-label="${x.t}: ${x.l.length}"><span>${x.l.length}</span><i style="height:${Math.max(4, Math.round(x.l.length / mx * 110))}px;background:${i === 0 ? 'var(--rojo)' : x.l.length >= mx * .6 ? '#d38a00' : '#8a8f94'}"></i><small>${i === 0 ? 'Venc.' : x.c}</small></button>`).join('')}</div></div>
+  <div class="card"><div class="fila2" style="flex-wrap:wrap;gap:8px;align-items:center"><h2 style="margin:0">${esc(sel.t)} · ${l.length}</h2><div class="fila2" style="gap:6px"><button class="btn chico" data-act="copiarMes">Copiar</button><button class="btn chico pri" data-act="compartirVenc">Enviar</button></div></div>
+   <ul class="venc">${l.map(fila).join('') || '<p class="muted">Nada vence en este período.</p>'}</ul>
+   <small class="muted">Ordenados por sector para armar el retiro.</small></div>
+  ${vida.length ? `<div class="card"><h2>Vida útil (próximos 12 meses) · ${vida.length}</h2><ul class="venc">${vida.map(fila).join('')}</ul></div>` : ''}
+  <div class="fila"><button class="btn" data-act="copiarVenc">Copiar todo</button><button class="btn" data-act="csvVenc">Descargar CSV</button></div>`;
 }
 function pRec() {
   const l = S.padron.filter(e => e.estado === 'En recarga').map(e => ({ e, dias: -diasHasta(e.fechaRetiro) })).sort((a, b) => (!!a.e.provisorio - !!b.e.provisorio) || b.dias - a.dias);
@@ -1001,8 +1275,8 @@ function pRec() {
   return `<ul class="lista">${l.map(x => `<li data-ext="${esc(x.e.id)}"><div class="t"><b>N° ${esc(x.e.id)} · ${esc(x.e.ubicacion)}</b><small>${esc(x.e.sector)} · retirado ${fmtF(x.e.fechaRetiro)} (${isNaN(x.dias) ? '—' : x.dias + ' días'})</small><small style="white-space:normal">${x.e.provisorio ? 'Provisorio N° ' + esc(x.e.provisorio) : '<b style="color:var(--rojo)">SIN PROVISORIO — puesto sin cobertura</b>'}</small></div>
     <span class="chip ${!x.e.provisorio ? 'r' : x.dias > S.diasRecarga ? 'a' : 'b'}">${!x.e.provisorio ? 'Sin cobertura' : x.dias > S.diasRecarga ? 'Demorado' : 'En recarga'}</span></li>`).join('')}</ul>`;
 }
-function textoVenc() {
-  return 'Equipos con vencimientos — ' + fmtF(hoyISO()) + '\n\n' + listaVencimientos().map(x => `N° ${x.e.id} | ${x.e.sector} | ${x.e.ubicacion} | ${tipoTxt(x.e)} | cil. ${x.e.serie || '-'} | ${x.tipo}: ${x.tipo === 'Vida útil' ? x.e.vidaUtil : fmtMes(x.fecha)}${x.d < 0 ? ' (VENCIDO)' : ''}`).join('\n');
+function textoVenc(lista, titulo) {
+  return 'Equipos con vencimientos' + (titulo ? ' — ' + titulo : '') + ' — ' + fmtF(hoyISO()) + '\n\n' + (lista || listaVencimientos()).map(x => `N° ${x.e.id} | ${x.e.sector} | ${x.e.ubicacion} | ${tipoTxt(x.e)} | cil. ${x.e.serie || '-'} | ${x.tipo}: ${x.tipo === 'Vida útil' ? x.e.vidaUtil : fmtMes(x.fecha)}${x.d < 0 ? ' (VENCIDO)' : ''}`).join('\n');
 }
 function descargar(nombre, contenido, tipo) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([contenido], { type: tipo })); a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -1203,14 +1477,21 @@ function imprimirInforme() {
 /* ═══════════════════════ Eventos ═══════════════════════ */
 const enEdicion = () => S.vista === 'form';
 document.addEventListener('click', async ev => {
-  if (S.vista === 'plano' && ev.target.closest('#pvi')) { clickPlano(ev); return; }
-  const t = ev.target.closest('[data-act],[data-nav],[data-go],[data-sector],[data-ext],[data-item],[data-sub],[data-nc],[data-dup],[data-reint],[data-desc],[data-feq],[data-plano],[data-zoom],[data-audit],[data-zona],[data-adm],[data-usr],[data-ron],[data-tarea],[data-cfg]');
+  if (S.vista === 'plano' && ev.target.closest('#pvi')) { if (S.sinClick && Date.now() - S.sinClick < 400) return; clickPlano(ev); return; }
+  const t = ev.target.closest('[data-act],[data-nav],[data-go],[data-sector],[data-ext],[data-item],[data-sub],[data-nc],[data-dup],[data-reint],[data-desc],[data-feq],[data-plano],[data-zoom],[data-audit],[data-zona],[data-adm],[data-usr],[data-ron],[data-tarea],[data-cfg],[data-fplano],[data-pinsel],[data-relevar],[data-farea],[data-mes],[data-pk],[data-zsel]');
   if (!t) return;
-  if (t.dataset.plano) { S.planoSel = t.dataset.plano; S.zoom = 1; S.foco = null; S.ubicar = null; S.zona = null; render(); return; }
+  if (t.dataset.plano) { S.planoSel = t.dataset.plano; S.zoom = 1; S.foco = null; S.ubicar = null; S.zona = null; S.pinSel = null; render(); return; }
   if (t.dataset.zona !== undefined) { if (S.zona === t.dataset.zona) { S.zona = null; S.zoom = 1; render(); } else elegirZona(t.dataset.zona); return; }
   if (t.dataset.zoom !== undefined) { zoomPlano(Number(t.dataset.zoom)); return; }
+  if (t.dataset.fplano !== undefined) { S.fPlano = t.dataset.fplano; const pv = $('#pv'), prev = pv ? [pv.scrollLeft, pv.scrollTop] : null; render(); ajustarPlano(prev); return; }
+  if (t.dataset.pinsel) { enfocarEquipo(t.dataset.pinsel); return; }
   if (t.dataset.nav) { if (enEdicion() && !confirm('¿Salir sin guardar el relevamiento?')) return; S.F = null; S.vista = t.dataset.nav; if (t.dataset.nav === 'relevar') { S.sector = null; S.q = ''; } render(); scrollTo(0, 0); return; }
   if (t.dataset.go) { S.vista = t.dataset.go; render(); scrollTo(0, 0); return; }
+  if (t.dataset.relevar) { S.ficha = t.dataset.relevar; abrirFormulario(t.dataset.relevar); return; }
+  if (t.dataset.farea) { S.fArea = t.dataset.farea; render(); return; }
+  if (t.dataset.mes !== undefined) { S.mesVenc = t.dataset.mes; render(); return; }
+  if (t.dataset.pk) { S.pinSel = S.pinSel === t.dataset.pk ? null : t.dataset.pk; const y = scrollY; render(); scrollTo(0, y); return; }
+  if (t.dataset.zsel !== undefined) { S.zona = t.dataset.zsel; S.pinSel = null; render(); scrollTo(0, 0); return; }
   if (t.dataset.adm) { S.admSub = t.dataset.adm; S.admUsr = null; S.admRon = null; S.vista = 'adm'; render(); scrollTo(0, 0); if (!S.adm) cargarAdmin(); return; }
   if (t.dataset.usr !== undefined) { S.admUsr = t.dataset.usr; render(); scrollTo(0, 0); return; }
   if (t.dataset.ron !== undefined) { S.admRon = t.dataset.ron; render(); scrollTo(0, 0); return; }
@@ -1249,7 +1530,14 @@ document.addEventListener('click', async ev => {
     case 'salir':
       if (S.cola.length && !confirm(`Hay ${S.cola.length} registros sin enviar en este teléfono. Quedan guardados y se envían cuando vuelvas a ingresar con el mismo usuario. ¿Continuar?`)) return;
       S.ses = null; S.adm = null; await DB.set('ses', null); await borrarPlanos(); render(); break;
-    case 'sectores': S.sector = null; render(); break;
+    case 'sectores': S.sector = null; S.fArea = null; render(); scrollTo(0, 0); break;
+    case 'sectorEnPlano': { const e = activos().find(x => x.sector === S.sector); if (!e) break; S.planoSel = planoDe(e); S.zona = zonaDe(e, S.planoSel); S.pinSel = null; S.plAmp = false; S.vista = 'plano'; render(); scrollTo(0, 0); break; }
+    case 'plAmp': S.plAmp = true; S.zoom = 1; S.enfocarZona = !!S.zona; S.plFull = true; document.body.classList.add('plfull'); render(); break;
+    case 'plAmpCerrar': S.plAmp = false; S.plFull = false; S.modoUbicar = false; S.ubicar = null; document.body.classList.remove('plfull'); render(); break;
+    case 'compartirVenc': { const b = bucketsVenc(), sel = b.find(x => x.k === S.mesVenc) || b.find(x => x.l.length) || b[0], txt = textoVenc(sel.l, sel.t);
+      try { if (navigator.share) await navigator.share({ title: 'Vencimientos ' + sel.t, text: txt }); else location.href = 'mailto:?subject=' + encodeURIComponent('Vencimientos de extintores — ' + sel.t) + '&body=' + encodeURIComponent(txt); } catch (e) {} break; }
+    case 'copiarMes': { const b = bucketsVenc(), sel = b.find(x => x.k === S.mesVenc) || b.find(x => x.l.length) || b[0];
+      try { await navigator.clipboard.writeText(textoVenc(sel.l, sel.t)); toast('Copiado: pegalo en un mail o WhatsApp'); } catch (e) { descargar('vencimientos.txt', textoVenc(sel.l, sel.t), 'text/plain'); } break; }
     case 'scan': abrirScanner(); break;
     case 'cerrarScan': cerrarScanner(); break;
     case 'volverLista': S.vista = ['panel', 'plano'].includes(S.volverA) ? S.volverA : 'relevar'; render(); break;
@@ -1262,8 +1550,14 @@ document.addEventListener('click', async ev => {
     case 'imprimirInd': imprimirIndicadores(); break;
     case 'relevarPublico': { const id = S.publico.id; S.publico = null; S.ficha = id; render(); abrirFormulario(id, true); break; }
     case 'cerrarPublico': S.publico = null; render(); break;
-    case 'verPlano': { const e = buscarEq(S.ficha); S.planoSel = planoDe(e); S.zona = null; S.foco = String(e.id); S.zoom = 3; S.vista = 'plano'; render(); if (!posiciones(S.planoSel).has(String(e.id))) toast('Este puesto todavía no tiene ubicación en el plano' + (esSup() ? ': usá "Ubicar"' : ''), 4000); break; }
-    case 'zonaFuera': S.zona = null; S.zoom = 1; render(); break;
+    case 'verPlano': { const e = buscarEq(S.ficha); S.planoSel = planoDe(e); S.zona = zonaDe(e, S.planoSel); S.foco = null; S.pinSel = String(e.id); S.plAmp = false; S.vista = 'plano'; render(); scrollTo(0, 0); if (!posiciones(S.planoSel).has(String(e.id))) toast('Este puesto todavía no tiene ubicación en el plano' + (esSup() ? ': usá "Ubicar"' : ''), 4000); break; }
+    case 'zonaFuera': S.zona = null; S.zoom = 1; S.pinSel = null; render(); break;
+    case 'cerrarPin': S.pinSel = null; { const y = scrollY; render(); scrollTo(0, y); } break;
+    case 'imprimirPlanoZona': imprimirPlano(); break;
+    case 'fichaPin': S.ficha = S.pinSel; S.volverA = 'plano'; S.vista = 'ficha'; render(); scrollTo(0, 0); break;
+    case 'relevarPin': S.ficha = S.pinSel; S.volverA = 'plano'; abrirFormulario(S.pinSel); break;
+    case 'ubicarPin': S.modoUbicar = true; S.ubicar = S.pinSel; S.pinSel = null; render(); break;
+    case 'plFull': S.plFull = !S.plFull; document.body.classList.toggle('plfull', S.plFull); render(); break;
     case 'modoUbicar': S.modoUbicar = !S.modoUbicar; S.ubicar = null; render(); break;
     case 'imprimirPlano': imprimirPlano(); break;
     case 'bajaDesdeFicha': S.bajaId = S.ficha; S.vista = 'baja'; render(); break;
@@ -1314,7 +1608,7 @@ document.addEventListener('click', async ev => {
     case 'copiarVenc': try { await navigator.clipboard.writeText(textoVenc()); toast('Listado copiado: pegalo en un mail o WhatsApp'); } catch (e) { descargar('vencimientos.txt', textoVenc(), 'text/plain'); } break;
     case 'csvVenc': descargar('vencimientos.csv', '﻿' + ['N°;Sector;Ubicación;Tipo;Cilindro;Vencimiento;Fecha;Estado'].concat(listaVencimientos().map(x => [x.e.id, x.e.sector, x.e.ubicacion, tipoTxt(x.e), x.e.serie, x.tipo, x.tipo === 'Vida útil' ? x.e.vidaUtil : fmtMes(x.fecha), x.d < 0 ? 'Vencido' : 'Por vencer'].map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(';'))).join('\r\n'), 'text/csv'); break;
     case 'respaldo': descargar(`respaldo_${S.ses.nombre.replace(/\W+/g, '_')}_${hoyISO()}.json`, JSON.stringify({ usuario: S.ses.nombre, dispositivo: S.dispositivo, exportado: new Date().toISOString(), pendientes: S.cola, enviados: S.hist }, null, 1), 'application/json'); break;
-    case 'actualizarApp': if (navigator.serviceWorker) { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } toast('Actualizando…'); setTimeout(() => location.reload(), 1200); break;
+    case 'actualizarApp': case 'actualizarAhora': await actualizarAhora(); break;
   }
 });
 document.addEventListener('input', ev => {
@@ -1330,6 +1624,8 @@ document.addEventListener('change', async ev => {
   if (ev.target.id === 'f_foto' && ev.target.files[0]) { leerCamposForm(); try { S.F.foto = await procesarFoto(ev.target.files[0]); } catch (e) { toast('No se pudo leer la foto'); } const y = scrollY; render(); scrollTo(0, y); }
   if (ev.target.id === 'f_res') { leerCamposForm(); render(); }
   if (ev.target.id === 'ub_sel') { S.ubicar = ev.target.value || null; render(); }
+  if (ev.target.id === 'pl_sel') { S.planoSel = ev.target.value; S.zoom = 1; S.foco = null; S.ubicar = null; S.zona = null; S.pinSel = null; render(); }
+  if (ev.target.id === 'pl_q' && ev.target.value.trim()) enfocarEquipo(ev.target.value.trim(), true);
   if (ev.target.id === 'a_eq') { $('#a_ext').style.display = ev.target.value === 'Extintor' ? '' : 'none'; $('#a_otro').style.display = ev.target.value === 'Extintor' ? 'none' : ''; }
 });
 addEventListener('afterprint', () => { $('#print').innerHTML = ''; });
