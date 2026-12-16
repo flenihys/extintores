@@ -128,6 +128,12 @@ ul.venc li .n{width:40px;font-size:14px}ul.venc li div{flex:1;min-width:0;displa
 .corte img{position:absolute;max-width:none;display:block;user-select:none;-webkit-user-select:none}
 .corte .pin{min-width:22px;height:22px;font-size:10px;line-height:18px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.firma{display:block;width:100%;height:150px;border:1.5px dashed var(--borde);border-radius:12px;background:#fff;touch-action:none;margin-top:6px}
+label.opt{display:flex;align-items:center;gap:10px;font-weight:600;border:1px solid var(--borde);border-radius:12px;padding:12px;margin:6px 0;cursor:pointer;background:#fff}
+label.opt input{width:auto;min-height:0;margin:0}
+ul.linea{list-style:none;margin:0;padding:0 0 0 14px;border-left:3px solid #e7e2df}ul.linea li{position:relative;padding:6px 0 10px 8px}
+ul.linea li::before{content:'';position:absolute;left:-22px;top:10px;width:11px;height:11px;border-radius:50%;background:var(--rojo);border:2px solid #fff}
+ul.linea small{display:block;color:var(--gris);font-size:12px}
 .plbar{display:flex;gap:8px;margin-bottom:8px}.plbar select{flex:3;min-width:0}.plbar input{flex:2;min-width:0}
 .filtros{margin-bottom:6px}.filtros button,.zonas button{padding:6px 12px;font-size:13px}.filtros small,.zonas small{opacity:.65;font-weight:500}
 #pvwrap{position:relative}#pv.ajust{height:auto;min-height:0}
@@ -362,7 +368,7 @@ const AGENTES_INFO = {
 function vPublico() {
   const P = S.publico, ag = AGENTES_INFO[P.a] || null, e = S.padron.find(x => String(x.id) === String(P.id));
   const clases = (ag ? ag.clases : (P.c || '')).split('').filter(c => CLASES_FUEGO[c]);
-  return `<div class="card" style="border-color:var(--rojo)"><h2 style="font-size:22px">Extintor N° ${esc(P.id)}</h2><p class="muted">${esc(e ? e.ubicacion : '')}</p>
+  return `<div class="card" style="border-color:var(--rojo)"><h2 style="font-size:22px">Puesto N° ${esc(P.id)}</h2><p class="muted">${esc(e ? e.ubicacion : '')}</p>
     <div class="aviso r" style="font-size:16px"><b>Ante un fuego:</b> ${esc(CONTACTO_EMERGENCIA)}</div>
     ${ag ? `<p><b>Agente:</b> ${esc(ag.n)}</p>` : ''}${clases.length ? `<p><b>Sirve para fuegos de clase:</b></p><ul>${clases.map(c => `<li><b>${c}</b>: ${CLASES_FUEGO[c]}</li>`).join('')}</ul>` : ''}</div>
   <div class="card"><h2>Cómo usarlo</h2><ol style="padding-left:20px;margin:0">
@@ -372,6 +378,12 @@ function vPublico() {
     <li>Si el fuego no se controla en pocos segundos o crece, alejate y evacuá.</li></ol>
     ${ag ? `<h3>Tené en cuenta</h3><ul>${ag.notas.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
     <p class="muted">Si el extintor tiene el precinto roto, el manómetro fuera de la zona verde o está vacío, avisá a Seguridad. Instructivo general: seguí siempre las indicaciones del Plan de Emergencia.</p></div>
+  ${S.repOk ? `<div class="aviso v" style="font-size:16px"><b>¡Gracias! Aviso enviado.</b> Higiene y Seguridad ya lo recibió (${esc(S.repOk)}).</div>` : S.repForm ? `<div class="card" style="border-color:var(--rojo)"><h2>¿Qué pasa con este extintor?</h2>
+    ${TIPOS_REPORTE.map((t, i) => `<label class="opt"><input type="radio" name="rp_tipo" value="${esc(t)}"> ${esc(t)}</label>`).join('')}
+    <label>Detalle (opcional)</label><textarea id="rp_det" maxlength="400" placeholder="Ej. lo usaron en el office, quedó vacío"></textarea>
+    <label>Tu nombre o sector (opcional)</label><input id="rp_nom" maxlength="80">
+    <p class="muted">Si hay fuego o humo, no uses este formulario: ${esc(CONTACTO_EMERGENCIA)}</p>
+    <div class="fila"><button class="btn pri" data-act="enviarReporte">Enviar aviso</button><button class="btn" data-act="cancelarReporte">Cancelar</button></div></div>` : `<button class="btn blk" data-act="abrirReporte" style="min-height:56px;border-color:var(--rojo);color:var(--rojo2);font-weight:800">⚠ Reportar un problema con este extintor</button><p></p>`}
   ${S.ses ? `<button class="btn pri blk" data-act="relevarPublico">Relevar este puesto (personal autorizado)</button><p></p><button class="btn blk" data-act="cerrarPublico">Ir a la app</button>` : `<p class="muted">¿Sos relevador? Abrí la app desde su ícono para relevar.</p>`}`;
 }
 function urlQR(e) {
@@ -437,7 +449,7 @@ const ordenId = (a, b) => String(a.id).localeCompare(String(b.id), 'es', { numer
 const volver = v => `<div class="fila" style="margin-bottom:10px"><button class="btn" data-go="${v}">← Volver</button></div>`;
 
 /* ═══════════════════════ Servidor ═══════════════════════ */
-const APP_VERSION = '2026.12.10';
+const APP_VERSION = '2026.12.17';
 async function api(accion, datos, ms) {
   if (!S.cfg) throw new Error('La app no está configurada.');
   const ctrl = new AbortController(); const h = setTimeout(() => ctrl.abort(), ms || 60000);
@@ -459,6 +471,144 @@ function relevados() {
 }
 const chipRes = res => res === 'Apto' ? 'v' : res === 'No apto' ? 'r' : 'a';
 
+
+
+/* ═══════════════════════ Trazabilidad por N° de extintor ═══════════════════════ */
+const normSerie = v => String(v == null ? '' : v).trim().toUpperCase().replace(/\s+/g, '');
+async function abrirCilindro(serie) {
+  S.cil = { serie, cargando: true }; S.volverCil = S.vista; S.vista = 'cilindro'; render(); scrollTo(0, 0);
+  try { S.cil = await api('cilindro', { serie }); } catch (e) { S.cil = { serie, error: e.servidor ? e.message : 'Necesita conexión a internet.' }; }
+  if (S.vista === 'cilindro') render();
+}
+function vCilindro() {
+  const C = S.cil || {}, back = volver(S.volverCil && S.volverCil !== 'cilindro' ? S.volverCil : 'relevar');
+  if (C.cargando) return back + `<h2>Extintor N° ${esc(C.serie)}</h2><p class="muted">Cargando historial…</p>`;
+  if (C.error) return back + `<h2>Extintor N° ${esc(C.serie)}</h2><div class="aviso a">${esc(C.error)}</div>`;
+  const hoy = (C.hoy || []).map(h => h.donde === 'puesto' ? `En el <b>Puesto ${esc(h.puesto)}</b> · ${esc(h.ubicacion || '')}` : h.donde === 'recarga' ? `<b>En recarga</b> (retirado del Puesto ${esc(h.puesto)})` : h.donde === 'provisorio' ? `Colocado como <b>provisorio</b> en el Puesto ${esc(h.puesto)}` : `En el <b>stock de provisorios</b> · ${esc(h.estado)}${h.guardado ? ' · ' + esc(h.guardado) : ''}`);
+  return back + `<div class="card"><h2 style="margin-top:0">Extintor N° ${esc(C.serie)}</h2>
+    ${hoy.length > 1 ? `<div class="aviso r">Este N° figura en ${hoy.length} lugares a la vez. Revisá cuál es el correcto.</div>` : ''}
+    <p style="margin:0">${hoy.length ? hoy.join('<br>') : '<b style="color:var(--rojo2)">No figura en ningún puesto, en recarga ni en el stock.</b>'}</p></div>
+   <div class="card"><h2>Historial</h2>${(C.eventos || []).length ? `<ul class="linea">${C.eventos.map(ev => `<li><b>${esc(ev.tipo)}</b> · Puesto ${esc(ev.puesto)}<small>${fmtFH(ev.fecha)}${ev.detalle ? ' · ' + esc(ev.detalle) : ''}</small></li>`).join('')}</ul>` : '<p class="muted">Sin movimientos registrados todavía. El historial se arma con los controles (desde que se registra el N° de extintor), las recargas y los provisorios.</p>'}</div>`;
+}
+function pCil() {
+  if (!S.cils && !S.cilsCargando) { S.cilsCargando = true; api('cilindros').then(r => { S.cils = r; }).catch(e => { S.cils = { error: e.servidor ? e.message : 'Necesita conexión.' }; }).finally(() => { S.cilsCargando = false; if (S.vista === 'panel' && S.sub === 'cil') render(); }); }
+  const C = S.cils;
+  const busc = `<div class="buscar"><input id="cil_q" inputmode="numeric" placeholder="Buscar un N° de extintor"><button class="btn pri" data-act="buscarCil">Ver historial</button></div>`;
+  if (!C) return busc + '<p class="muted">Cargando…</p>';
+  if (C.error) return busc + `<div class="aviso a">${esc(C.error)}</div>`;
+  return busc + `<div class="card"><h2>Mismo N° de extintor en dos puestos (${C.duplicados.length})</h2>${C.duplicados.length ? `<ul class="venc">${C.duplicados.map(d => `<li data-cil="${esc(d.serie)}"><b class="n" style="width:auto;min-width:56px">${esc(d.serie)}</b><div><b>${d.puestos.map(p => 'Puesto ' + esc(p.puesto)).join(' y ')}</b><small>${d.puestos.map(p => esc(p.ubicacion || '')).join(' · ')}</small></div></li>`).join('')}</ul>` : '<p class="muted">Ninguno. 👍</p>'}</div>
+   <div class="card"><h2>Extintores sin ubicar (${C.sinUbicar.length})</h2><p class="muted" style="margin-top:0">Pasaron por algún puesto o recarga y hoy no figuran en ningún puesto, en recarga ni en el stock de provisorios.</p>${C.sinUbicar.length ? `<ul class="venc">${C.sinUbicar.map(x => `<li data-cil="${esc(x.serie)}"><b class="n" style="width:auto;min-width:56px">${esc(x.serie)}</b><div><b>${esc(x.ultimo.tipo)} · Puesto ${esc(x.ultimo.puesto)}</b><small>${fmtF(x.ultimo.fecha)}</small></div></li>`).join('')}</ul>` : '<p class="muted">Ninguno. 👍</p>'}</div>
+   <button class="btn blk" data-act="recargarCil">Actualizar</button>`;
+}
+
+/* ═══════════════════════ Stock de provisorios ═══════════════════════ */
+function vProv() {
+  const l = S.provisorios || [], est = ['Disponible', 'En uso', 'En recarga', 'Baja'];
+  const tipos = {}; l.filter(p => p.estado === 'Disponible').forEach(p => { const k = [p.agente, p.capacidad].filter(Boolean).join(' ') || 'Sin tipo'; tipos[k] = (tipos[k] || 0) + 1; });
+  const fila = p => { const v = [diasHasta(p.vencCarga), diasHasta(p.vencPH)].some(d => d !== null && d < 0);
+    return `<li ${esSup() ? `data-prov="${esc(p.serie)}"` : 'style="cursor:default"'}><b class="n" style="width:auto;min-width:56px">${esc(p.serie)}</b><div><b>${esc([p.agente, p.capacidad].filter(Boolean).join(' ') || 'Sin tipo')}${p.puesto ? ' · Puesto ' + esc(p.puesto) : ''}</b><small>${esc(p.guardado || '')}${p.vencCarga ? ' · carga ' + fmtMes(p.vencCarga) : ''}${p.vencPH ? ' · PH ' + fmtMes(p.vencPH) : ''}${p.pendiente ? ' · sin enviar' : ''}</small></div>${v ? '<span class="chip r">Vencido</span>' : ''}</li>`; };
+  return volver('mas') + `<h2 style="margin:4px 0 8px">Extintores provisorios</h2>
+   <div class="card"><b>Disponibles por tipo</b><div class="chips">${Object.keys(tipos).sort().map(k => `<span class="chip v">${esc(k)}: ${tipos[k]}</span>`).join('') || '<span class="chip r">Ninguno disponible</span>'}</div></div>
+   ${esSup() ? `<button class="btn pri blk" data-prov="">+ Agregar provisorio al stock</button><p></p>` : ''}
+   ${est.map(e => { const x = l.filter(p => (p.estado || 'Disponible') === e); return x.length ? `<div class="card"><h2>${e} (${x.length})</h2><ul class="venc">${x.map(fila).join('')}</ul></div>` : ''; }).join('') || '<p class="muted">Todavía no hay provisorios cargados.</p>'}
+   <p class="muted">Al registrar un retiro a recarga con un provisorio del stock, pasa solo a "En uso" en ese puesto; al devolver el equipo original, vuelve a "Disponible".</p>`;
+}
+function vProvEdit() {
+  const p = (S.provisorios || []).find(x => normSerie(x.serie) === normSerie(S.provSel)) || { serie: '', agente: 'PBP', capacidad: '', estado: 'Disponible', guardado: '', vencCarga: '', vencPH: '', notas: '' };
+  return volver('prov') + `<div class="card"><h2>${S.provSel ? 'Provisorio Ext. N° ' + esc(p.serie) : 'Nuevo provisorio'}</h2>
+   <label>N° de extintor *</label><input id="pv_serie" inputmode="numeric" value="${esc(p.serie)}" ${S.provSel ? 'readonly' : ''}>
+   <div class="fila"><div><label>Agente</label><select id="pv_ag">${AGENTES.map(a => `<option ${a === p.agente ? 'selected' : ''}>${a}</option>`).join('')}</select></div><div><label>Capacidad</label><input id="pv_cap" value="${esc(p.capacidad)}" placeholder="Ej. 10 kg"></div></div>
+   <label>Estado</label><select id="pv_est">${['Disponible', 'En uso', 'En recarga', 'Baja'].map(x => `<option ${x === p.estado ? 'selected' : ''}>${x}</option>`).join('')}</select>
+   <label>Guardado en</label><input id="pv_guar" value="${esc(p.guardado)}" placeholder="Ej. Depósito de Mantenimiento">
+   <div class="fila"><div><label>Venc. carga</label><input id="pv_vc" type="month" value="${esc(String(p.vencCarga || '').slice(0, 7))}"></div><div><label>Venc. PH</label><input id="pv_vp" type="month" value="${esc(String(p.vencPH || '').slice(0, 7))}"></div></div>
+   <label>Notas</label><input id="pv_notas" value="${esc(p.notas)}">
+   <p></p><button class="btn pri blk" data-act="guardarProv">Guardar</button></div>`;
+}
+
+/* ═══════════════════════ Cierre de ronda con firma o huella ═══════════════════════ */
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+async function huellaDisponible() {
+  try { return !!(window.PublicKeyCredential && isSecureContext && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (e) { return false; }
+}
+/** Pide la huella (o el desbloqueo biométrico) del celular. La primera vez registra una credencial de este usuario en este equipo. */
+async function confirmarConHuella() {
+  const azar = n => crypto.getRandomValues(new Uint8Array(n)), clave = 'huella_' + S.ses.nombre;
+  let id = await DB.get(clave);
+  if (id) {
+    try {
+      const a = await navigator.credentials.get({ publicKey: { challenge: azar(32), allowCredentials: [{ type: 'public-key', id: unb64u(id) }], userVerification: 'required', timeout: 60000 } });
+      if (!(new Uint8Array(a.response.authenticatorData)[32] & 4)) throw new Error('El celular no verificó la huella.');
+      return id;
+    } catch (e) { if (e.name !== 'NotAllowedError' || !confirm('No se pudo usar la huella registrada. ¿Registrarla de nuevo en este celular?')) throw e; }
+  }
+  const c = await navigator.credentials.create({ publicKey: { challenge: azar(32), rp: { name: 'Relevamiento de extintores' },
+    user: { id: new TextEncoder().encode(S.ses.nombre + '|' + S.dispositivo).slice(0, 64), name: S.ses.nombre, displayName: S.ses.nombre },
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, attestation: 'none', timeout: 60000 } });
+  id = b64u(c.rawId); await DB.set(clave, id); return id;
+}
+function abrirCierre() {
+  S.cierre = { sector: S.sector, firma: '', firmaResp: '', responsable: '', obs: '', huella: null };
+  S.vista = 'cierre'; render(); scrollTo(0, 0);
+  huellaDisponible().then(ok => { if (S.cierre) { S.cierre.huellaOk = ok; if (S.vista === 'cierre') { leerCierre(); render(); } } });
+}
+function datosCierre() {
+  const rel = relevados(), l = activos().filter(e => e.sector === S.cierre.sector), h = l.filter(e => rel.get(String(e.id)));
+  return { total: l.length, relevados: h.length, pendientes: l.length - h.length, noAptos: h.filter(e => rel.get(String(e.id)).slice(-1)[0].resultado === 'No apto').length };
+}
+function leerCierre() { const C = S.cierre; if (!C || !$('#ci_obs')) return; C.obs = $('#ci_obs').value; C.responsable = $('#ci_resp').value; }
+function vCierre() {
+  const C = S.cierre, d = datosCierre();
+  return `<div class="cabsec"><button class="btn" data-act="volverCierre" aria-label="Volver">←</button><div><h2>Cierre de ronda</h2><small class="muted">${esc(C.sector)}</small></div></div>
+  <div class="card"><div class="kps" style="margin:0"><div class="kp" style="cursor:default"><span>${d.relevados}/${d.total}</span><b>Relevados</b><small>${d.pendientes ? d.pendientes + ' pendientes' : 'Completo'}</small></div><div class="kp" style="cursor:default"><span style="color:${d.noAptos ? 'var(--rojo2)' : 'var(--verde)'}">${d.noAptos}</span><b>No aptos</b><small>con no conformidad</small></div></div>
+   ${d.pendientes ? `<div class="aviso a" style="margin:10px 0 0">Quedan ${d.pendientes} puestos sin relevar. Podés cerrar igual explicando el motivo en las observaciones.</div>` : ''}
+   <label>Observaciones${d.pendientes ? ' *' : ''}</label><textarea id="ci_obs" placeholder="${d.pendientes ? 'Ej. 2 puestos con acceso restringido (quirófano en uso)' : 'Opcional'}">${esc(C.obs)}</textarea></div>
+  <div class="card"><h2>Firma de quien relevó</h2><p class="muted" style="margin-top:0">${esc(S.ses.nombre)}</p>
+   ${C.huella ? `<div class="aviso v">✓ Confirmado con la huella del celular</div>` : C.huellaOk ? `<button class="btn pri blk" data-act="cierreHuella" style="min-height:56px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px;margin-right:6px"><path d="M12 4a7 7 0 0 0-7 7v2M19 13v-2a7 7 0 0 0-3-5.7M9 21c1.5-2 2-4.5 2-7v-2a1 1 0 0 1 2 0v2c0 3-.6 5.6-2 8M15.5 20c.7-1.8 1-3.8 1-6M8 11a4 4 0 0 1 8 0" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>Confirmar con huella</button><p class="muted" style="text-align:center;margin:8px 0">o firmá en pantalla</p>` : ''}
+   ${C.huella ? '' : `<canvas class="firma" id="ci_f1" width="600" height="220" aria-label="Recuadro para firmar"></canvas><button class="lnk" data-act="borrarFirma" data-f="firma">Borrar firma</button>`}</div>
+  <div class="card"><h2>Responsable del sector <small class="muted" style="font-weight:400">(opcional)</small></h2>
+   <label style="margin-top:0">Nombre</label><input id="ci_resp" value="${esc(C.responsable)}" placeholder="Ej. Jefa de enfermería del piso">
+   <canvas class="firma" id="ci_f2" width="600" height="220" aria-label="Recuadro para la firma del responsable"></canvas><button class="lnk" data-act="borrarFirma" data-f="firmaResp">Borrar firma</button></div>
+  <button class="btn pri blk" data-act="guardarCierre" style="min-height:56px">Cerrar ronda</button><p style="height:20px"></p>`;
+}
+/** Recuadro de firma con el dedo: guarda la imagen en S.cierre[campo] al soltar. */
+function prepararFirma(id, campo) {
+  const c = $('#' + id); if (!c) return;
+  const g = c.getContext('2d'); g.lineWidth = 3.2; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#1d1b1a';
+  if (S.cierre[campo]) { const im = new Image(); im.onload = () => g.drawImage(im, 0, 0); im.src = S.cierre[campo]; }
+  let ant = null; const pt = ev => { const r = c.getBoundingClientRect(); return [(ev.clientX - r.left) * c.width / r.width, (ev.clientY - r.top) * c.height / r.height]; };
+  c.addEventListener('pointerdown', ev => { ev.preventDefault(); c.setPointerCapture(ev.pointerId); ant = pt(ev); g.beginPath(); g.arc(ant[0], ant[1], 1.4, 0, 7); g.fill(); });
+  c.addEventListener('pointermove', ev => { if (!ant) return; const p = pt(ev); g.beginPath(); g.moveTo(ant[0], ant[1]); g.lineTo(p[0], p[1]); g.stroke(); ant = p; });
+  const fin = () => { if (!ant) return; ant = null; S.cierre[campo] = c.toDataURL('image/png'); };
+  c.addEventListener('pointerup', fin); c.addEventListener('pointercancel', fin);
+}
+async function guardarCierre(btn) {
+  leerCierre(); const C = S.cierre, d = datosCierre();
+  if (!C.huella && !C.firma) return toast('Falta la firma (o la confirmación con huella)', 3500);
+  if (d.pendientes && !C.obs.trim()) return toast('Quedan puestos sin relevar: explicá el motivo en observaciones', 4000);
+  if (C.firmaResp && !C.responsable.trim()) return toast('Escribí el nombre del responsable que firmó', 3500);
+  btn.disabled = true;
+  await encolar({ tipo: 'cierre', sector: C.sector, campana: S.campana, total: d.total, relevados: d.relevados, pendientes: d.pendientes, noAptos: d.noAptos,
+    metodo: C.huella ? 'Huella' : 'Firma', firma: C.huella ? '' : C.firma, credencial: C.huella || '', responsable: C.responsable.trim(), firmaResp: C.firmaResp || '', obs: C.obs.trim() }, 'Ronda cerrada ✓');
+  S.cierre = null; S.vista = 'relevar'; render(); scrollTo(0, 0);
+}
+
+/* ═══════════════════════ Aviso público desde el QR ═══════════════════════ */
+const TIPOS_REPORTE = ['Se usó', 'Falta el extintor', 'Está obstruido o tapado', 'Manómetro fuera de la zona verde', 'Dañado, sin precinto o sin traba', 'Otro'];
+async function enviarReporte(btn) {
+  const tipo = (document.querySelector('input[name=rp_tipo]:checked') || {}).value;
+  if (!tipo) return toast('Elegí qué pasa con el extintor');
+  if (!navigator.onLine) return toast('Sin conexión. Avisá al Puesto de Seguridad.', 4500);
+  btn.disabled = true;
+  try {
+    let url = S.cfg && S.cfg.u;
+    if (!url) { const r = await fetch('servidor.txt', { cache: 'no-store' }); if (r.ok) url = (await r.text()).trim(); }
+    if (!url) throw new Error('El aviso en línea no está habilitado. Avisá al Puesto de Seguridad.');
+    const r = await fetch(url, { method: 'POST', body: JSON.stringify({ accion: 'reporte', eq: S.publico.id, tipo, detalle: $('#rp_det').value, nombre: $('#rp_nom').value }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow' });
+    const j = await r.json(); if (!j.ok) throw new Error(j.error);
+    S.repOk = j.nc; S.repForm = false; render();
+  } catch (e) { btn.disabled = false; toast(e.message || 'No se pudo enviar. Avisá al Puesto de Seguridad.', 5000); }
+}
 
 /* ═══════════════════════ Administración ═══════════════════════
    Solo rol Administrador. Trabaja en línea: cada cambio se guarda directo en la planilla. */
@@ -523,12 +673,12 @@ function admGeneral() {
     <p class="muted">Abrir una campaña pone el avance de todos en cero. No borra relevamientos, no conformidades ni recargas, y las rondas siguen igual.</p>
     <button class="btn pri blk" data-act="nuevaCampana">Abrir campaña</button></div>
    <div class="card"><h2>Ajustes</h2>${A.config.map(c => `<label>${esc(NOMBRES_CFG[c.clave] || c.clave)}</label><div class="fila"><input id="cfg_${esc(c.clave)}" value="${esc(c.valor)}" style="flex:3"><button class="btn" style="flex:1" data-cfg="${esc(c.clave)}">Guardar</button></div><p class="muted" style="margin-top:2px">${esc(c.desc)}</p>`).join('')}</div>
-   <div class="card"><h2>Ejecutar ahora</h2><div class="fila"><button class="btn" data-tarea="resumen">Enviar resumen por mail</button><button class="btn" data-tarea="informe">Generar informe mensual</button><button class="btn" data-tarea="copia">Copia de seguridad</button></div><p class="muted">Las tareas automáticas (lunes y día 1) se activan o desactivan desde la planilla.</p></div>`;
+   <div class="card"><h2>Ejecutar ahora</h2><div class="fila"><button class="btn" data-tarea="resumen">Enviar resumen por mail</button><button class="btn" data-tarea="informe">Generar informe mensual</button><button class="btn" data-tarea="copia">Copia de seguridad</button><button class="btn" data-tarea="anual">Informe anual</button></div><p class="muted">Las tareas automáticas (lunes y día 1) se activan o desactivan desde la planilla.</p></div>`;
 }
-const CAMPOS_EDIT = [['equipo', 'Tipo de equipo'], ['edificio', 'Edificio'], ['area', 'Área'], ['piso', 'Piso'], ['sector', 'Sector'], ['ubicacion', 'Ubicación'], ['serie', 'N° de cilindro / serie'], ['agente', 'Agente'], ['clase', 'Clase'], ['capacidad', 'Capacidad'], ['vencCarga', 'Venc. carga', 'month'], ['vencPH', 'Venc. PH', 'month'], ['fabricacion', 'Año fabricación'], ['vidaUtil', 'Vida útil (año)'], ['tarjeta', 'N° de tarjeta'], ['proveedor', 'Proveedor'], ['obsProveedor', 'Observaciones del proveedor']];
+const CAMPOS_EDIT = [['equipo', 'Tipo de equipo'], ['edificio', 'Edificio'], ['area', 'Área'], ['piso', 'Piso'], ['sector', 'Sector'], ['ubicacion', 'Ubicación'], ['serie', 'N° de extintor (cilindro)'], ['agente', 'Agente'], ['clase', 'Clase'], ['capacidad', 'Capacidad'], ['vencCarga', 'Venc. carga', 'month'], ['vencPH', 'Venc. PH', 'month'], ['fabricacion', 'Año fabricación'], ['vidaUtil', 'Vida útil (año)'], ['tarjeta', 'N° de tarjeta'], ['proveedor', 'Proveedor'], ['obsProveedor', 'Observaciones del proveedor']];
 function vEditar() {
   const e = buscarEq(S.ficha); if (!e) return volver('ficha') + '<p>No encontrado.</p>';
-  return volver('ficha') + `<div class="card"><h2>Corregir N° ${esc(e.id)}</h2><p class="muted">Cambiá solo lo que esté mal. Cada cambio queda registrado con el valor anterior, tu nombre y el motivo.</p>
+  return volver('ficha') + `<div class="card"><h2>Corregir ${esc(puestoTxt(e))}</h2><p class="muted">Cambiá solo lo que esté mal. Cada cambio queda registrado con el valor anterior, tu nombre y el motivo.</p>
    ${CAMPOS_EDIT.map(([k, t, tipo]) => k === 'equipo' ? `<label>${t}</label><select id="e_${k}">${EQUIPOS.map(x => `<option ${x === (e.equipo || 'Extintor') ? 'selected' : ''}>${x}</option>`).join('')}</select>`
      : `<label>${t}</label><input id="e_${k}" ${tipo ? `type="${tipo}"` : ''} value="${esc(tipo ? String(e[k] || '').slice(0, 7) : e[k] || '')}">`).join('')}
    <label>Motivo de la corrección *</label><input id="e_motivo" placeholder="Ej. error de tipeo en el padrón original">
@@ -552,7 +702,7 @@ async function guardarEdicion(btn) {
 async function iniciar() {
   await DB.abrir();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  for (const k of ['cfg', 'ses', 'padron', 'campana', 'diasAviso', 'diasRecarga', 'panel', 'ultimaSync', 'rondas']) { const v = await DB.get(k); if (v != null) S[k] = v; }
+  for (const k of ['cfg', 'ses', 'padron', 'campana', 'diasAviso', 'diasRecarga', 'panel', 'ultimaSync', 'rondas', 'provisorios', 'cierres']) { const v = await DB.get(k); if (v != null) S[k] = v; }
   if (!window.PLANOS_FIJOS) { const pl = await DB.get('planos'); window.PLANOS_SRC = (pl && S.ses && pl.img) || {}; }
   S.dispositivo = await DB.get('dispositivo');
   if (!S.dispositivo) { S.dispositivo = (navigator.userAgent.match(/\(([^)]+)\)/) || ['', 'equipo'])[1].split(';')[0].trim() + '-' + uid().slice(0, 4); await DB.set('dispositivo', S.dispositivo); }
@@ -602,9 +752,9 @@ async function sincronizar(silencioso) {
       }
     }
     const p = await api('padron');
-    Object.assign(S, { padron: p.extintores, campana: p.campana, diasAviso: p.diasAviso, diasRecarga: p.diasRecarga, rondas: p.rondas || [] });
+    Object.assign(S, { padron: p.extintores, campana: p.campana, diasAviso: p.diasAviso, diasRecarga: p.diasRecarga, rondas: p.rondas || [], provisorios: p.provisorios || [], cierres: p.cierres || [] });
     if (p.rol !== S.ses.rol) { S.ses.rol = p.rol; await DB.set('ses', S.ses); }
-    for (const k of ['padron', 'campana', 'diasAviso', 'diasRecarga', 'rondas']) await DB.set(k, S[k]);
+    for (const k of ['padron', 'campana', 'diasAviso', 'diasRecarga', 'rondas', 'provisorios', 'cierres']) await DB.set(k, S[k]);
     S.panel = await api('panel'); S.panel.hora = new Date().toISOString(); await DB.set('panel', S.panel);
     try { await actualizarPlanos(); } catch (e) { console.warn('Planos', e); }
     S.ultimaSync = new Date().toISOString(); await DB.set('ultimaSync', S.ultimaSync);
@@ -627,6 +777,10 @@ function aplicarMovimientosLocales() {
     } else if (e && r.tipo === 'baja') Object.assign(e, { estado: 'Baja', motivoBaja: r.motivo, pendiente: true });
     else if (e && r.tipo === 'retiro') Object.assign(e, { estado: 'En recarga', provisorio: r.provisorio || '', fechaRetiro: r.fecha.slice(0, 10), pendiente: true });
     else if (e && r.tipo === 'ubicacion') Object.assign(e, { plano: r.plano, posX: r.x, posY: r.y });
+    if (r.tipo === 'provisorio') { S.provisorios = S.provisorios || []; const i = S.provisorios.findIndex(x => normSerie(x.serie) === normSerie(r.serie)); const n = { serie: r.serie, agente: r.agente, capacidad: r.capacidad, estado: r.estado, puesto: r.puesto || '', guardado: r.guardado, vencCarga: r.vencCarga, vencPH: r.vencPH, notas: r.notas, pendiente: true }; if (i >= 0) S.provisorios[i] = n; else S.provisorios.push(n); }
+    if (r.tipo === 'retiro' && r.provisorio) { const pv = (S.provisorios || []).find(x => normSerie(x.serie) === normSerie(r.provisorio)); if (pv) Object.assign(pv, { estado: 'En uso', puesto: String(r.extintorId) }); }
+    if (r.tipo === 'devolucion') { const pv = (S.provisorios || []).find(x => x.estado === 'En uso' && String(x.puesto) === String(r.extintorId)); if (pv) Object.assign(pv, { estado: 'Disponible', puesto: '' }); }
+    if (r.tipo === 'cierre') { S.cierres = (S.cierres || []).filter(x => x.sector !== r.sector || x.fecha > r.fecha); if (!S.cierres.some(x => x.sector === r.sector)) S.cierres.push({ sector: r.sector, fecha: r.fecha, relevador: r.usuario, metodo: r.metodo === 'Huella' ? 'Huella / biometría del celular' : 'Firma en pantalla', relevados: r.relevados, total: r.total, responsable: r.responsable, pendiente: true }); }
     else if (e && r.tipo === 'devolucion') Object.assign(e, { estado: 'Activo', provisorio: '', fechaRetiro: '', serie: r.serieDevuelta || e.serie, vencCarga: r.vencCarga || e.vencCarga, vencPH: r.vencPH || e.vencPH, pendiente: true });
   });
 }
@@ -637,7 +791,7 @@ async function encolar(reg, msj) {
 
 /* ═══════════════════════ Render ═══════════════════════ */
 function render() {
-  const nav = { form: 'relevar', ficha: 'relevar', retiro: 'relevar', devolucion: 'relevar', historial: 'relevar', editar: 'relevar', adm: 'mas' }[S.vista] || S.vista;
+  const nav = { form: 'relevar', ficha: 'relevar', retiro: 'relevar', devolucion: 'relevar', historial: 'relevar', editar: 'relevar', adm: 'mas', cilindro: 'relevar', prov: 'mas', provEdit: 'mas', cierre: 'relevar' }[S.vista] || S.vista;
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('act', b.dataset.nav === nav));
   $('#nav').style.display = S.cfg && S.ses ? 'flex' : 'none';
   $('#syncbtn').style.display = S.cfg && S.ses ? '' : 'none';
@@ -647,10 +801,11 @@ function render() {
   if (!S.ses) { $('#main').innerHTML = vLogin(); cargarUsuarios(); return; }
   $('#titulo').textContent = 'Relevamiento' + (S.campana ? ' · ' + S.campana : '');
   if (S.vista !== 'plano' && (S.plFull || S.plAmp)) { S.plFull = false; S.plAmp = false; S.modoUbicar = false; document.body.classList.remove('plfull'); }
-  const v = { relevar: vRelevar, ficha: vFicha, form: vForm, retiro: vRetiro, devolucion: vDevolucion, historial: vHistorial, plano: vPlano, panel: vPanel, mas: vMas, alta: vAlta, baja: vBaja, etiquetas: vEtiquetas, informe: vInforme, mios: vMios, adm: vAdmin, editar: vEditar }[S.vista] || vRelevar;
+  const v = { relevar: vRelevar, ficha: vFicha, form: vForm, retiro: vRetiro, devolucion: vDevolucion, historial: vHistorial, plano: vPlano, panel: vPanel, mas: vMas, alta: vAlta, baja: vBaja, etiquetas: vEtiquetas, informe: vInforme, mios: vMios, adm: vAdmin, editar: vEditar, cilindro: vCilindro, prov: vProv, provEdit: vProvEdit, cierre: vCierre }[S.vista] || vRelevar;
   const pv = $('#pv'), prev = pv ? [pv.scrollLeft, pv.scrollTop] : null;
   $('#main').innerHTML = v();
   if (S.vista === 'plano' && S.plAmp) ajustarPlano(prev);
+  if (S.vista === 'cierre' && S.cierre) { prepararFirma('ci_f1', 'firma'); prepararFirma('ci_f2', 'firmaResp'); }
 }
 function vActualizar() {
   const pend = S.cola.filter(r => r.estadoLocal !== 'rechazado').length;
@@ -741,7 +896,7 @@ function filaEquipo(e, rel) {
   const r = rel.get(String(e.id)), u = r && r[r.length - 1], c = e.estado === 'En recarga' ? (e.provisorio ? 'b' : 'r') : !r ? 'g' : chipRes(u.resultado);
   const venc = vencidoEq(e), pend = !r && e.estado !== 'En recarga';
   const sub = [tipoTxt(e), (e.equipo || 'Extintor') === 'Extintor' && e.vencCarga ? 'carga ' + fmtMes(e.vencCarga) : '', r ? esc(u.relevador) + ' · ' + (u.origen === 'pendiente' ? 'sin enviar' : fmtF(u.fecha)) : ''].filter(Boolean).join(' · ');
-  return `<li data-ext="${esc(e.id)}" class="eq"><span class="num ${c}">${esc(String(e.id).length > 4 ? String(e.id).replace(/[^0-9A-Z]/gi, '').slice(0, 4) : e.id)}</span><div class="t"><b>${e.equipo && e.equipo !== 'Extintor' ? esc(e.equipo) + ' · ' : ''}${esc(e.ubicacion || 'N° ' + e.id)}</b><small>N° ${esc(e.id)} · ${esc(sub)}${venc ? ' · <b style="color:var(--rojo2)">vencido</b>' : ''}</small></div>${pend ? `<button class="btn pri chico" data-relevar="${esc(e.id)}">Relevar</button>` : chipEstado(e, r)}</li>`;
+  return `<li data-ext="${esc(e.id)}" class="eq"><span class="num ${c}">${esc(String(e.id).length > 4 ? String(e.id).replace(/[^0-9A-Z]/gi, '').slice(0, 4) : e.id)}</span><div class="t"><b>${e.equipo && e.equipo !== 'Extintor' ? esc(e.equipo) + ' · ' : ''}${esc(e.ubicacion || 'N° ' + e.id)}</b><small>${esc(puestoTxt(e))}${(e.equipo || 'Extintor') === 'Extintor' && e.serie ? ' · Ext. N° ' + esc(e.serie) : ''} · ${esc(sub)}${venc ? ' · <b style="color:var(--rojo2)">vencido</b>' : ''}</small></div>${pend ? `<button class="btn pri chico" data-relevar="${esc(e.id)}">Relevar</button>` : chipEstado(e, r)}</li>`;
 }
 // Próximo pendiente de un sector, en orden de número
 const proximoPend = (sector, sin) => { const rel = relevados(); return activos().filter(e => e.sector === sector && String(e.id) !== String(sin) && !rel.get(String(e.id)) && e.estado !== 'En recarga').sort(ordenId)[0] || null; };
@@ -770,6 +925,8 @@ function vRelevar() {
      <div class="fila2" style="align-items:center;gap:12px;margin-bottom:10px"><div class="barra fina" style="flex:1;margin:0"><i style="width:${todos.length ? Math.round(h * 100 / todos.length) : 0}%"></i></div><span class="muted">${h} de ${todos.length}</span></div>
      <div class="tabs">${[['pend', 'Pendientes'], ['hechos', 'Hechos'], ['alertas', 'Alertas'], ['todos', 'Todos']].map(([k, t]) => `<button data-farea="${k}" class="${f === k ? 'act' : ''}">${t}${cnt[k] !== undefined ? ' ' + cnt[k] : ''}</button>`).join('')}</div>
      <ul class="lista">${l.map(e => filaEquipo(e, rel)).join('') || `<p class="muted">${f === 'pend' ? '¡Área completa!' : 'Nada para mostrar.'}</p>`}</ul>
+     ${(() => { const c = (S.cierres || []).find(x => x.sector === S.sector); return `<div class="card" style="margin-top:12px"><div class="fila2" style="align-items:center"><div><b>Cierre de ronda</b><br><small class="muted">${c ? `Último: ${fmtFH(c.fecha)} · ${esc(c.relevador)} · ${/huella/i.test(c.metodo || '') ? 'con huella' : 'con firma'}${c.pendiente ? ' (sin enviar)' : ''}` : 'Todavía no se cerró en esta campaña'}</small></div><button class="btn ${cnt.pend ? '' : 'pri'} chico" data-act="abrirCierre">Cerrar ronda</button></div></div>`; })()}
+     <p style="height:56px"></p>
      <button class="fab" data-act="sectorEnPlano"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2c-3.3 0-6 2.6-6 5.9C4 12.5 10 18 10 18s6-5.5 6-10.1C16 4.6 13.3 2 10 2z" stroke="#fff" stroke-width="2" fill="none"/><circle cx="10" cy="8" r="2" fill="#fff"/></svg>Ver en plano</button>`;
   }
   // Inicio
@@ -784,13 +941,15 @@ function vRelevar() {
   return `<div class="card progreso"><svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Avance ${p}%"><circle cx="32" cy="32" r="26" stroke="#ece7e4" stroke-width="8" fill="none"/><circle cx="32" cy="32" r="26" stroke="#1b7f3b" stroke-width="8" fill="none" stroke-dasharray="${(C * p / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)" stroke-linecap="round"/><text x="32" y="37" text-anchor="middle" font-weight="700" font-size="15" fill="#1d1b1a">${p}%</text></svg>
     <div><small class="muted">Campaña ${esc(S.campana || '—')} · ${soloMios ? 'tus áreas' : 'todas las áreas'}</small><div class="grande">${h} de ${ambito.length} relevados</div><small class="muted">${envHoy} enviado${envHoy === 1 ? '' : 's'} hoy · ${sinEnv ? `<b style="color:var(--ambar)">${sinEnv} sin enviar</b>` : 'nada sin enviar'}</small></div></div>
   ${buscador}
-  ${sig ? `<button class="seguir" data-relevar="${esc(sig.id)}"><div><small>Seguí donde dejaste</small><b>${esc(sig.sector)} · próximo N° ${esc(sig.id)}</b><small>${esc(sig.ubicacion || '')}</small></div><span>Continuar →</span></button>` : ''}
+  ${sig ? `<button class="seguir" data-relevar="${esc(sig.id)}"><div><small>Seguí donde dejaste</small><b>${esc(sig.sector)} · próximo: ${esc(puestoTxt(sig))}</b><small>${esc(sig.ubicacion || '')}</small></div><span>Continuar →</span></button>` : ''}
   <div class="fila2" style="align-items:center;margin:4px 0 8px"><h2 style="margin:0;font-size:16px">${soloMios ? 'Mis áreas' : 'Áreas'}</h2>${mios.length ? `<div class="seg"><button data-act="misSect" class="${S.misSectores ? 'act' : ''}">Mías</button><button data-act="todosSect" class="${S.misSectores ? '' : 'act'}">Todas</button></div>` : '<small class="muted">Más atrasadas primero</small>'}</div>
   ${filtroTipo}
   <ul class="lista">${orden.map(o => tarjetaSector(o.k, sec[o.k], rel, rondas)).join('')}</ul>`;
 }
 
 // ── Ficha del equipo
+// Puesto (lugar en el padrón, columna Int.) ≠ N° de extintor (cilindro, columna Número)
+const puestoTxt = e => (e && e.equipo && e.equipo !== 'Extintor' ? e.equipo + ' ' : 'Puesto ') + (e ? e.id : '');
 const buscarEq = id => S.padron.find(x => String(x.id) === String(id));
 function avisosEquipo(e) {
   const out = [], dc = diasHasta(e.vencCarga), dp = diasHasta(e.vencPH), v = Number(e.vidaUtil);
@@ -806,9 +965,9 @@ function vFicha() {
   const ext = (e.equipo || 'Extintor') === 'Extintor', r = relevados().get(String(e.id));
   const dato = (t, v) => v ? `<div><span>${t}</span>${v}</div>` : '';
   return `<div class="fila" style="margin-bottom:10px"><button class="btn" data-act="volverLista">← Volver</button></div>
-  <div class="card"><h2>${esc(e.equipo || 'Extintor')} N° ${esc(e.id)} ${chipEstado(e, r)}</h2>
+  <div class="card"><h2>${esc(puestoTxt(e))} ${chipEstado(e, r)}</h2>
    <div class="datos">${dato('Sector', esc(e.sector))}${dato('Ubicación', esc(e.ubicacion))}
-   ${ext ? dato('N° cilindro', esc(e.serie)) + dato('Tipo / clase / cap.', esc(tipoTxt(e)) + (AGENTE_TXT[e.agente] ? `<br><small class="muted">${AGENTE_TXT[e.agente]}</small>` : '')) +
+   ${ext ? dato('N° de extintor', esc(e.serie || '—')) + dato('Tipo / clase / cap.', esc(tipoTxt(e)) + (AGENTE_TXT[e.agente] ? `<br><small class="muted">${AGENTE_TXT[e.agente]}</small>` : '')) +
      dato('Venc. carga', fmtMes(e.vencCarga)) + dato('Venc. PH', fmtMes(e.vencPH)) + dato('Fabricación', esc(e.fabricacion)) + dato('Vida útil', esc(e.vidaUtil)) + dato('Proveedor', esc(e.proveedor)) : ''}
    ${dato('Último control', e.ultimoControl ? fmtF(e.ultimoControl) + ' · ' + esc(e.resultadoUltimo) : '')}</div></div>
   ${avisosEquipo(e)}
@@ -816,6 +975,7 @@ function vFicha() {
   <button class="btn pri blk" data-act="relevar">Relevar ahora</button><p></p>
   ${ext ? (e.estado === 'En recarga' ? `<button class="btn blk" data-go="devolucion">Registrar devolución de recarga</button>` : `<button class="btn blk" data-go="retiro">Retiro a recarga / PH</button>`) + '<p></p>' : ''}
   <div class="fila"><button class="btn" data-act="verPlano">Ver en plano</button><button class="btn" data-act="historial">Ver historial</button></div><p></p>
+  ${(e.equipo || 'Extintor') === 'Extintor' && e.serie ? `<button class="btn blk" data-cil="${esc(e.serie)}">Historial del extintor N° ${esc(e.serie)}</button><p></p>` : ''}
   ${esAdmin() ? `<button class="btn blk" data-go="editar">Corregir datos del equipo</button><p></p>` : ''}
   ${esSup() ? `<button class="btn blk" data-act="bajaDesdeFicha">Dar de baja</button>` : ''}`;
 }
@@ -848,9 +1008,16 @@ function vForm() {
     ${F.foto ? `<img src="${F.foto}" alt="Foto del equipo">` : `<span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="12" cy="13" r="3.5" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></span>`}
     <span>${F.foto ? '<b>Foto cargada</b><br>Tocá para cambiarla' : res !== 'Apto' ? '<b>Foto obligatoria</b><br>Sacá una foto del desvío.' : '<b>Foto</b> (opcional)'}</span></label>${F.foto ? '<button class="btn blk" data-act="quitarFoto" style="margin-top:6px">Quitar foto</button>' : ''}`;
   const motivo = faltan ? `Faltan ${faltan} ítem${faltan > 1 ? 's' : ''}` : res !== 'Apto' && !F.foto ? 'Falta la foto' : '';
-  return `<div class="card cabform"><button class="btn" data-act="volverForm" aria-label="Volver">←</button><div><b>${e.equipo && e.equipo !== 'Extintor' ? esc(e.equipo) + ' ' : ''}N° ${esc(e.id)} · ${esc(e.ubicacion || '')}</b><small class="muted">${esc(e.sector || '')}${ext ? ` · ${esc(tipoTxt(e))} · carga ${fmtMes(e.vencCarga)} · PH ${fmtMes(e.vencPH)}` : ''}</small></div></div>
+  return `<div class="card cabform"><button class="btn" data-act="volverForm" aria-label="Volver">←</button><div><b>${esc(puestoTxt(e))} · ${esc(e.ubicacion || '')}</b><small class="muted">${ext ? `Extintor N° ${esc(e.serie || '—')} · ${esc(tipoTxt(e))}` : esc(e.sector || '')}</small></div></div>
   ${F.auditoria ? `<div class="aviso b"><b>Control cruzado ${esc(F.auditoria)}.</b> Relevá el equipo sin mirar el resultado anterior; la app compara después.</div>` : ''}
   ${avisosEquipo(e)}
+  ${ext ? (() => { const vc = F.vencCargaObs || String(e.vencCarga || '').slice(0, 7), vp = F.vencPHObs || String(e.vencPH || '').slice(0, 7), sr = F.serieObs || e.serie || '', tj = F.tarjetaObs || e.tarjeta || '';
+    const cambios = [String(sr) !== String(e.serie || '') ? 'N° de extintor' : '', vc !== String(e.vencCarga || '').slice(0, 7) ? 'venc. de carga' : '', vp !== String(e.vencPH || '').slice(0, 7) ? 'venc. de PH' : '', String(tj) !== String(e.tarjeta || '') ? 'N° de tarjeta' : ''].filter(Boolean);
+    return `<div class="card"><h2>Extintor en el puesto</h2><p class="muted" style="margin:0 0 4px">Verificá con la tarjeta del extintor y corregí lo que no coincida.</p>
+   <label>N° de extintor (cilindro)</label><input id="f_serie" inputmode="numeric" value="${esc(sr)}" placeholder="Sin dato en el padrón">
+   <div class="fila"><div><label>Venc. de carga</label><input id="f_vc" type="month" value="${esc(vc)}"></div><div><label>Venc. prueba hidráulica</label><input id="f_vp" type="month" value="${esc(vp)}"></div></div>
+   <div class="fila"><div><label>N° de tarjeta</label><input id="f_tj" value="${esc(tj)}"></div><div><label>Altura medida (m)</label><input id="f_altura" inputmode="decimal" value="${esc(F.altura)}" placeholder="Opcional"></div></div>
+   ${cambios.length ? `<div class="aviso a" style="margin:10px 0 0">Distinto al padrón: ${cambios.join(', ')}. Al guardar se actualiza.</div>` : ''}</div>`; })() : ''}
   <div class="card"><div class="fila2" style="align-items:center;margin-bottom:4px"><h2 style="margin:0">Control · ${resp} de ${CL.length}</h2><button class="btn ok chico" data-act="todoCumple">Todo cumple</button></div>
   ${CL.map(c => `<div class="item"><div class="q">${esc(c.t)}${c.critico ? ' <span class="chip r">crítico</span>' : ''}</div>
     <div class="tri">${['Cumple', 'No cumple', 'N/A'].map((o, i) => `<button data-item="${c.k}" data-val="${o}" class="${F.items[c.k] === o ? 's' + (i + 1) : ''}">${o}</button>`).join('')}</div>
@@ -861,10 +1028,7 @@ function vForm() {
   ${MEDIDAS[e.equipo] ? `<div class="card"><h2>Mediciones</h2>${MEDIDAS[e.equipo].map(m => `<label>${esc(m.t)}${m.u ? ' (' + m.u + ')' : ''}</label><input data-medida="${m.k}" inputmode="decimal" value="${esc(F.medidas[m.k] || '')}">`).join('')}</div>` : ''}
   <div class="card"><label style="margin-top:0">Observaciones</label><textarea id="f_obs">${esc(F.obs)}</textarea>
    ${primerNo ? '' : `<div style="margin-top:10px">${cajaFoto}</div>`}
-   ${ext ? `<details class="mas" ${F.serieObs || F.altura || F.vencCargaObs || F.vencPHObs || F.tarjetaObs ? 'open' : ''}><summary>La tarjeta o el cilindro no coinciden con el padrón</summary>
-   <label>N° de cilindro colocado en el puesto</label><input id="f_serie" inputmode="numeric" value="${esc(F.serieObs)}" placeholder="${esc(e.serie || '')}">
-   <div class="fila"><div><label>Venc. carga (mes)</label><input id="f_vc" type="month" value="${esc(F.vencCargaObs)}"></div><div><label>Venc. PH (mes)</label><input id="f_vp" type="month" value="${esc(F.vencPHObs)}"></div></div>
-   <div class="fila"><div><label>N° de tarjeta</label><input id="f_tj" value="${esc(F.tarjetaObs)}" placeholder="${esc(e.tarjeta || '')}"></div><div><label>Altura medida (m)</label><input id="f_altura" inputmode="decimal" value="${esc(F.altura)}"></div></div></details>` : ''}
+
    <details class="mas" ${F.resultadoManual ? 'open' : ''}><summary>Corregir el resultado a mano</summary><select id="f_res"><option value="">Automático</option>${['Apto', 'Apto con observaciones', 'No apto'].map(o => `<option ${F.resultadoManual === o ? 'selected' : ''}>${o}</option>`).join('')}</select></details>
   </div>
   <div class="barrares"><div><small class="muted">Resultado</small><b class="r${res === 'Apto' ? 'v' : res === 'No apto' ? 'r' : 'a'}">${esc(res)}</b>${motivo ? `<small class="muted">${motivo}</small>` : ''}</div>
@@ -880,7 +1044,7 @@ function leerCamposForm() {
 async function guardarRelevamiento() {
   leerCamposForm(); const F = S.F, e = F.ext;
   const distinto = F.serieObs && String(F.serieObs) !== String(e.serie);
-  const obs = [F.obs, distinto ? `Cilindro en el puesto: ${F.serieObs} (padrón: ${e.serie || '—'})` : ''].filter(Boolean).join(' — ');
+  const obs = [F.obs, distinto ? `Extintor en el puesto: N° ${F.serieObs} (padrón: ${e.serie || '—'})` : ''].filter(Boolean).join(' — ');
   await DB.poner('cola', {
     uid: uid(), tipo: 'relevamiento', campana: S.campana, extintorId: String(e.id), equipo: e.equipo || 'Extintor', sector: e.sector || '', fecha: new Date().toISOString(),
     usuario: S.ses.nombre, dispositivo: S.dispositivo, items: F.items, itemsDet: checklistDe(e).map(c => ({ k: c.k, t: c.t, v: F.items[c.k], obs: F.obsItems[c.k] || '' })),
@@ -907,18 +1071,21 @@ async function procesarFoto(file) {
 // ── Circuito de recarga
 function vRetiro() {
   const e = buscarEq(S.ficha);
-  return volver('ficha') + `<div class="card"><h2>Retiro a recarga — N° ${esc(e.id)}</h2><p class="muted">${esc(e.ubicacion)} · cilindro ${esc(e.serie)}</p>
+  return volver('ficha') + `<div class="card"><h2>Retiro a recarga — ${esc(puestoTxt(e))}</h2><p class="muted">${esc(e.ubicacion)} · cilindro ${esc(e.serie)}</p>
    <label>Motivo</label><select id="r_mot">${MOTIVOS_RETIRO.map(m => `<option>${m}</option>`).join('')}</select>
    <label>N° de remito (opcional)</label><input id="r_rem">
    <label>Foto del remito (opcional)</label><input id="rem_foto" type="file" accept="image/*" capture="environment">${S.fotoRemito ? '<img class="foto" src="' + S.fotoRemito + '" alt="remito">' : ''}
-   <label>N° de cilindro del extintor provisorio colocado</label><input id="r_prov" inputmode="numeric" placeholder="Dejar vacío si NO se colocó reemplazo">
+   <label>N° del extintor provisorio colocado</label><input id="r_prov" inputmode="numeric" list="dl_prov" placeholder="Dejar vacío si NO se colocó reemplazo">
+   ${(() => { const d = (S.provisorios || []).filter(p => p.estado === 'Disponible'), mismo = d.filter(p => !e.agente || p.agente === e.agente);
+     return `<datalist id="dl_prov">${mismo.concat(d.filter(p => !mismo.includes(p))).map(p => `<option value="${esc(p.serie)}">${esc([p.agente, p.capacidad, p.guardado].filter(Boolean).join(' · '))}</option>`).join('')}</datalist>
+     <p class="muted" style="margin-top:4px">${d.length ? `Provisorios disponibles: <b>${mismo.length}</b> de ${esc(e.agente || 'este tipo')}${d.length > mismo.length ? ` (${d.length} en total)` : ''}. Tocá el campo para elegir uno.` : '<b style="color:var(--rojo2)">No hay provisorios disponibles cargados en el stock.</b>'}</p>`; })()}
    <div class="aviso a" style="margin-top:12px">Si no se deja un provisorio, el puesto queda <b>sin cobertura</b> y aparece en las alertas hasta la devolución.</div>
    <button class="btn pri blk" data-act="guardarRetiro">Registrar retiro</button></div>`;
 }
 function vDevolucion() {
   const e = buscarEq(S.ficha);
-  return volver('ficha') + `<div class="card"><h2>Devolución de recarga — N° ${esc(e.id)}</h2><p class="muted">${esc(e.ubicacion)} · retirado el ${fmtF(e.fechaRetiro)}${e.provisorio ? ' · provisorio ' + esc(e.provisorio) : ''}</p>
-   <label>N° de cilindro que se coloca</label><input id="d_serie" inputmode="numeric" value="${esc(e.serie)}">
+  return volver('ficha') + `<div class="card"><h2>Devolución de recarga — ${esc(puestoTxt(e))}</h2><p class="muted">${esc(e.ubicacion)} · retirado el ${fmtF(e.fechaRetiro)}${e.provisorio ? ' · provisorio ' + esc(e.provisorio) : ''}</p>
+   <label>N° de extintor que se coloca</label><input id="d_serie" inputmode="numeric" value="${esc(e.serie)}">
    <label>Foto del remito / tarjeta nueva (opcional)</label><input id="rem_foto" type="file" accept="image/*" capture="environment">${S.fotoRemito ? '<img class="foto" src="' + S.fotoRemito + '" alt="remito">' : ''}
    <div class="fila"><div><label>Nuevo venc. carga</label><input id="d_vc" type="month"></div><div><label>Nuevo venc. PH</label><input id="d_vp" type="month"></div></div>
    <p class="muted">Copiá los vencimientos de la tarjeta nueva. Si el provisorio se retira, acordate de llevarlo de vuelta.</p>
@@ -936,7 +1103,7 @@ function vHistorial() {
   if (H.cargando) return volver('ficha') + '<p class="muted">Cargando historial…</p>';
   if (H.error) return volver('ficha') + `<div class="aviso a">${esc(H.error)}</div>`;
   const sec = (t, l, f) => `<div class="card"><h2>${t} (${l.length})</h2>${l.map(f).join('') || '<p class="muted">Sin registros.</p>'}</div>`;
-  return volver('ficha') + `<h2 style="margin:4px 0 12px">Historial N° ${esc(e.id)}</h2>` +
+  return volver('ficha') + `<h2 style="margin:4px 0 12px">Historial ${esc(puestoTxt(e))}</h2>` +
     sec('Controles', H.relevamientos, r => `<div class="item"><b>${fmtFH(r.fecha)}</b> · ${esc(r.relevador)} <span class="chip ${chipRes(r.resultado)}">${esc(r.resultado)}</span>${r.estado === 'Descartado' ? ' <span class="chip g">descartado</span>' : ''}${r.estado === 'Anulado' ? ' <span class="chip g">anulado</span>' : ''}
       <div class="muted">Campaña ${esc(r.campana)}${r.noCumple.length ? ' · No cumple: ' + esc(r.noCumple.join(', ')) : ''}${r.obs ? ' · ' + esc(r.obs) : ''}</div>${r.foto ? `<a href="${esc(r.foto)}" target="_blank" rel="noopener">Ver foto</a>` : ''}
       ${esAdmin() && !['Anulado', 'Descartado', 'Auditoría'].includes(r.estado) ? (S.anular === r.uid ? `<label>Motivo de la anulación *</label><input id="an_mot" placeholder="Ej. se relevó el equipo equivocado"><div class="fila" style="margin-top:6px"><button class="btn pri" data-act="confirmarAnular">Anular control</button><button class="btn" data-act="cancelarAnular">Cancelar</button></div>` : `<div style="margin-top:6px"><button class="btn" data-act="anular" data-uid="${esc(r.uid)}">Anular este control</button></div>`) : ''}</div>`) +
@@ -986,12 +1153,12 @@ function resumenZona(k, z) {
    <div class="barra" style="margin-bottom:8px"><i style="width:${pct}%"></i></div>
    <p style="margin:0 0 8px">${l.length - n.r ? `<span class="chip g">Pendientes: ${l.length - n.r}</span> ` : ''}${n.no ? `<span class="chip r">No aptos: ${n.no}</span> ` : ''}${n.venc ? `<span class="chip r">Vencidos: ${n.venc}</span> ` : ''}${n.rec ? `<span class="chip b">En recarga: ${n.rec}</span>` : ''}</p>
    <p class="muted" style="margin:0 0 8px">Primero los pendientes. Tocá uno para verlo en el plano.</p>
-   <ul class="lista">${vis.map(e => { const r = rel.get(String(e.id)); return `<li data-pinsel="${esc(e.id)}" class="${S.pinSel === String(e.id) ? 'sel' : ''}"><div class="t"><b>${e.equipo && e.equipo !== 'Extintor' ? esc(e.equipo) + ' ' : ''}N° ${esc(e.id)}</b><small>${esc(e.ubicacion)} · ${esc(tipoTxt(e))}</small></div>${vencidoEq(e) ? '<span class="chip r">Vencido</span> ' : ''}${chipEstado(e, r)}</li>`; }).join('') || '<p class="muted">Ningún equipo de esta zona coincide con el filtro.</p>'}</ul></div>`;
+   <ul class="lista">${vis.map(e => { const r = rel.get(String(e.id)); return `<li data-pinsel="${esc(e.id)}" class="${S.pinSel === String(e.id) ? 'sel' : ''}"><div class="t"><b>${esc(puestoTxt(e))}</b><small>${esc(e.ubicacion)} · ${esc(tipoTxt(e))}</small></div>${vencidoEq(e) ? '<span class="chip r">Vencido</span> ' : ''}${chipEstado(e, r)}</li>`; }).join('') || '<p class="muted">Ningún equipo de esta zona coincide con el filtro.</p>'}</ul></div>`;
 }
 function hojaPin(id, rel) {
   const e = buscarEq(id); if (!e) return '';
   const r = rel.get(String(e.id)), ult = r ? r[r.length - 1] : null;
-  return `<div class="hojapin"><div class="fila" style="align-items:flex-start;gap:8px"><div style="flex:1;min-width:0"><b style="font-size:17px">${e.equipo && e.equipo !== 'Extintor' ? esc(e.equipo) + ' ' : ''}N° ${esc(e.id)}</b> ${chipEstado(e, r)}${vencidoEq(e) ? ' <span class="chip r">Vencido</span>' : ''}
+  return `<div class="hojapin"><div class="fila" style="align-items:flex-start;gap:8px"><div style="flex:1;min-width:0"><b style="font-size:17px">${esc(puestoTxt(e))}</b> ${chipEstado(e, r)}${vencidoEq(e) ? ' <span class="chip r">Vencido</span>' : ''}
      <div class="muted">${esc(e.ubicacion || '—')} · ${esc(tipoTxt(e))}</div>
      <div class="muted">${(e.equipo || 'Extintor') === 'Extintor' ? `Carga ${fmtMes(e.vencCarga)} · PH ${fmtMes(e.vencPH)} · ` : ''}${ult ? 'Relevado por ' + esc(ult.relevador) : e.ultimoControl ? 'Último control ' + fmtF(e.ultimoControl) : 'Sin controles'}</div></div>
      <button class="btn" data-act="cerrarPin" aria-label="Cerrar" style="flex:none;min-height:38px;width:42px;padding:0">✕</button></div>
@@ -1199,11 +1366,11 @@ function cerrarScanner() { clearTimeout(scanTimer); if (scanStream) scanStream.g
 function vPanel() {
   const enRec = S.padron.filter(e => e.estado === 'En recarga');
   let tabs = [['resumen', 'Resumen'], ['avance', 'Avance'], ['rondas', 'Rondas'], ['venc', 'Vencimientos'], ['rec', 'Recargas' + (enRec.length ? ` (${enRec.length})` : '')], ['nc', 'No conformidades'], ['dup', 'Duplicados' + (S.panel && S.panel.duplicados.length ? ` (${S.panel.duplicados.length})` : '')]];
-  if (esSup()) { const pend = S.panel && S.panel.auditorias ? S.panel.auditorias.filter(a => a.estado === 'Pendiente').length : 0; tabs.push(['cc', 'Control cruzado' + (pend ? ` (${pend})` : '')], ['ind', 'Indicadores']); }
+  if (esSup()) { const pend = S.panel && S.panel.auditorias ? S.panel.auditorias.filter(a => a.estado === 'Pendiente').length : 0; tabs.push(['cc', 'Control cruzado' + (pend ? ` (${pend})` : '')], ['cil', 'Extintores'], ['ind', 'Indicadores']); }
   if (esProv()) tabs = tabs.filter(t => ['rondas', 'venc', 'rec'].includes(t[0]));
   if (!tabs.some(t => t[0] === S.sub)) S.sub = tabs[0][0];
   const hora = S.panel && S.panel.hora ? `<p class="muted">Datos del servidor al ${fmtFH(S.panel.hora)}${navigator.onLine ? '' : ' (sin conexión)'}.</p>` : '<div class="aviso a">Sincronizá con conexión para ver los datos de todos los relevadores.</div>';
-  return `<div class="tabs">${tabs.map(t => `<button data-sub="${t[0]}" class="${S.sub === t[0] ? 'act' : ''}">${t[1]}</button>`).join('')}</div>${S.sub === 'resumen' ? '' : hora}` + ({ resumen: pResumen, avance: pAvance, rondas: pRondas, venc: pVenc, rec: pRec, nc: pNC, dup: pDup, ind: pInd, cc: pCC }[S.sub])();
+  return `<div class="tabs">${tabs.map(t => `<button data-sub="${t[0]}" class="${S.sub === t[0] ? 'act' : ''}">${t[1]}</button>`).join('')}</div>${S.sub === 'resumen' ? '' : hora}` + ({ resumen: pResumen, avance: pAvance, rondas: pRondas, venc: pVenc, rec: pRec, nc: pNC, dup: pDup, ind: pInd, cc: pCC, cil: pCil }[S.sub])();
 }
 function pResumen() {
   const rel = relevados(), act = activos(), h = act.filter(e => rel.get(String(e.id))).length, p = act.length ? Math.round(h * 100 / act.length) : 0;
@@ -1217,11 +1384,13 @@ function pResumen() {
   const rec = S.padron.filter(e => e.estado === 'En recarga'), sinProv = rec.filter(e => !e.provisorio);
   const kpi = (n, t, sub, col, sub2) => `<button class="kp" data-sub="${sub2}"><span style="color:${col}">${n}</span><b>${t}</b><small>${sub}</small></button>`;
   const at = [];
-  sinProv.forEach(e => at.push(['!', '#fde4e1', `N° ${esc(e.id)} sin cobertura`, `Retirado ${fmtF(e.fechaRetiro)} sin provisorio · ${esc(e.ubicacion || '')}`, `data-ext="${esc(e.id)}"`, 'Ver']));
+  sinProv.forEach(e => at.push(['!', '#fde4e1', `${esc(puestoTxt(e))} sin cobertura`, `Retirado ${fmtF(e.fechaRetiro)} sin provisorio · ${esc(e.ubicacion || '')}`, `data-ext="${esc(e.id)}"`, 'Ver']));
   estadoRondas().filter(r => r.estado === 'Vencida').forEach(r => at.push(['R', '#fde4e1', `Ronda vencida · ${esc(r.sector)}`, `${r.responsable ? 'Responsable: ' + esc(r.responsable) : 'Sin responsable'} · ${r.alDia} de ${r.total} al día`, `data-sub="rondas"`, 'Ver']));
-  venc.slice(0, 3).forEach(x => at.push(['V', '#fde4e1', `N° ${esc(x.e.id)} · ${x.tipo} vencida`, `${fmtMes(x.fecha)} · ${esc(x.e.sector || '')}`, `data-ext="${esc(x.e.id)}"`, 'Ver']));
-  rec.filter(e => e.provisorio && -diasHasta(e.fechaRetiro) > S.diasRecarga).forEach(e => at.push(['⏱', '#fff0d6', `N° ${esc(e.id)} demorado en recarga`, `Retirado ${fmtF(e.fechaRetiro)}`, `data-sub="rec"`, 'Ver']));
+  venc.slice(0, 3).forEach(x => at.push(['V', '#fde4e1', `${esc(puestoTxt(x.e))} · ${x.tipo} vencida`, `${fmtMes(x.fecha)} · ${esc(x.e.sector || '')}`, `data-ext="${esc(x.e.id)}"`, 'Ver']));
+  rec.filter(e => e.provisorio && -diasHasta(e.fechaRetiro) > S.diasRecarga).forEach(e => at.push(['⏱', '#fff0d6', `${esc(puestoTxt(e))} demorado en recarga`, `Retirado ${fmtF(e.fechaRetiro)}`, `data-sub="rec"`, 'Ver']));
   (S.panel && S.panel.duplicados || []).forEach(d => at.push(['2', '#fff0d6', `Duplicado en N° ${esc(d.id)}`, `${d.registros ? d.registros.length : 2} relevamientos en la campaña`, `data-sub="dup"`, esSup() ? 'Resolver' : 'Ver']));
+  { const pr = S.provisorios || [], disp = pr.filter(p => p.estado === 'Disponible'); if (pr.length && !disp.length) at.push(['P', '#fde4e1', 'No quedan provisorios disponibles', 'Si se retira un equipo a recarga, el puesto queda sin cobertura', 'data-go="prov"', 'Ver']);
+    disp.filter(p => [diasHasta(p.vencCarga), diasHasta(p.vencPH)].some(d => d !== null && d < 0)).forEach(p => at.push(['P', '#fff0d6', `Provisorio Ext. N° ${esc(p.serie)} vencido`, 'Está en el stock con la carga o la PH vencida', 'data-go="prov"', 'Ver'])); }
   if (ncViejas) at.push(['NC', '#fff0d6', `${ncViejas} no conformidad${ncViejas > 1 ? 'es' : ''} con más de 15 días`, 'Sin acción correctiva cerrada', `data-sub="nc"`, 'Ver']);
   return `<div class="card"><div class="fila2"><b>Campaña ${esc(S.campana)}</b><span class="muted">${h} de ${act.length} · ${p}%</span></div><div class="barra" style="margin:8px 0 6px"><i style="width:${p}%"></i></div><small class="muted">${ritmo}</small></div>
   <div class="kps">${kpi(venc.length, 'Vencidos', `${venc.filter(x => x.tipo === 'Prueba hidráulica').length} de PH`, 'var(--rojo2)', 'venc')}${kpi(nc.length, 'NC abiertas', ncViejas ? `${ncViejas} con más de 15 días` : 'al día', 'var(--rojo2)', 'nc')}
@@ -1272,11 +1441,11 @@ function pVenc() {
 function pRec() {
   const l = S.padron.filter(e => e.estado === 'En recarga').map(e => ({ e, dias: -diasHasta(e.fechaRetiro) })).sort((a, b) => (!!a.e.provisorio - !!b.e.provisorio) || b.dias - a.dias);
   if (!l.length) return '<div class="aviso v">No hay equipos en recarga.</div>';
-  return `<ul class="lista">${l.map(x => `<li data-ext="${esc(x.e.id)}"><div class="t"><b>N° ${esc(x.e.id)} · ${esc(x.e.ubicacion)}</b><small>${esc(x.e.sector)} · retirado ${fmtF(x.e.fechaRetiro)} (${isNaN(x.dias) ? '—' : x.dias + ' días'})</small><small style="white-space:normal">${x.e.provisorio ? 'Provisorio N° ' + esc(x.e.provisorio) : '<b style="color:var(--rojo)">SIN PROVISORIO — puesto sin cobertura</b>'}</small></div>
+  return `<ul class="lista">${l.map(x => `<li data-ext="${esc(x.e.id)}"><div class="t"><b>${esc(puestoTxt(x.e))} · ${esc(x.e.ubicacion)}</b><small>${esc(x.e.sector)} · retirado ${fmtF(x.e.fechaRetiro)} (${isNaN(x.dias) ? '—' : x.dias + ' días'})</small><small style="white-space:normal">${x.e.provisorio ? 'Provisorio N° ' + esc(x.e.provisorio) : '<b style="color:var(--rojo)">SIN PROVISORIO — puesto sin cobertura</b>'}</small></div>
     <span class="chip ${!x.e.provisorio ? 'r' : x.dias > S.diasRecarga ? 'a' : 'b'}">${!x.e.provisorio ? 'Sin cobertura' : x.dias > S.diasRecarga ? 'Demorado' : 'En recarga'}</span></li>`).join('')}</ul>`;
 }
 function textoVenc(lista, titulo) {
-  return 'Equipos con vencimientos' + (titulo ? ' — ' + titulo : '') + ' — ' + fmtF(hoyISO()) + '\n\n' + (lista || listaVencimientos()).map(x => `N° ${x.e.id} | ${x.e.sector} | ${x.e.ubicacion} | ${tipoTxt(x.e)} | cil. ${x.e.serie || '-'} | ${x.tipo}: ${x.tipo === 'Vida útil' ? x.e.vidaUtil : fmtMes(x.fecha)}${x.d < 0 ? ' (VENCIDO)' : ''}`).join('\n');
+  return 'Equipos con vencimientos' + (titulo ? ' — ' + titulo : '') + ' — ' + fmtF(hoyISO()) + '\n\n' + (lista || listaVencimientos()).map(x => `Puesto ${x.e.id} | Ext. N° ${x.e.serie || '-'} | ${x.e.sector} | ${x.e.ubicacion} | ${tipoTxt(x.e)} | cil. ${x.e.serie || '-'} | ${x.tipo}: ${x.tipo === 'Vida útil' ? x.e.vidaUtil : fmtMes(x.fecha)}${x.d < 0 ? ' (VENCIDO)' : ''}`).join('\n');
 }
 function descargar(nombre, contenido, tipo) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([contenido], { type: tipo })); a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -1355,11 +1524,12 @@ function vMas() {
    <button class="btn blk" data-go="mios">Mis registros${rech ? ' ⚠' : ''}</button></div>
    ${esProv() ? '' : `<div class="card"><h2>Documentos</h2><div class="fila"><button class="btn" data-go="etiquetas">Etiquetas QR</button><button class="btn" data-go="informe">Informe</button></div><p class="muted">Para imprimir conviene abrir la app en la computadora (mismo link, en Chrome).</p></div>`}
    ${esAdmin() ? `<div class="card"><h2>Administración</h2><div class="fila"><button class="btn" data-adm="usuarios">Usuarios</button><button class="btn" data-adm="rondas">Rondas</button><button class="btn" data-adm="general">Campaña y ajustes</button></div><p class="muted">Necesita conexión. Los cambios se guardan directo en la planilla.</p></div>` : ''}
+   <div class="card"><h2>Extintores provisorios</h2><p class="muted" style="margin-top:0">${(() => { const d = (S.provisorios || []).filter(p => p.estado === 'Disponible').length; return `${d} disponible${d === 1 ? '' : 's'} · ${(S.provisorios || []).filter(p => p.estado === 'En uso').length} colocados en puestos`; })()}</p><button class="btn blk" data-go="prov">Ver stock de provisorios</button></div>
    ${esSup() ? `<div class="card"><h2>Padrón (supervisor)</h2><div class="fila"><button class="btn" data-go="alta">Dar de alta</button><button class="btn" data-go="baja">Dar de baja</button></div></div>` : ''}
    <div class="card"><h2>Ajustes</h2><button class="btn blk" data-act="respaldo">Exportar respaldo (archivo)</button><p></p><button class="btn blk" data-act="actualizarApp">Buscar actualización de la app</button><p></p><button class="btn blk" data-act="salir">Cambiar de usuario</button></div>`;
 }
 function vMios() {
-  const nom = { relevamiento: r => `Relevamiento N° ${esc(r.extintorId)} · ${esc(r.resultado)}`, alta: r => `Alta N° ${esc(r.datos.id)}`, baja: r => `Baja N° ${esc(r.extintorId)}`, retiro: r => `Retiro a recarga N° ${esc(r.extintorId)}`, devolucion: r => `Devolución N° ${esc(r.extintorId)}`, ubicacion: r => `Ubicación en plano N° ${esc(r.extintorId)}` };
+  const nom = { relevamiento: r => `Relevamiento N° ${esc(r.extintorId)} · ${esc(r.resultado)}`, alta: r => `Alta N° ${esc(r.datos.id)}`, baja: r => `Baja N° ${esc(r.extintorId)}`, retiro: r => `Retiro a recarga N° ${esc(r.extintorId)}`, devolucion: r => `Devolución N° ${esc(r.extintorId)}`, ubicacion: r => `Ubicación en plano N° ${esc(r.extintorId)}`, provisorio: r => `Provisorio Ext. N° ${esc(r.serie)} · ${esc(r.estado)}`, cierre: r => `Cierre de ronda · ${esc(r.sector)}` };
   const nomRel = nom.relevamiento; nom.relevamiento = r => (r.auditoria ? 'Control cruzado · ' : '') + nomRel(r);
   const todos = S.cola.concat(S.hist).sort((a, b) => a.fecha < b.fecha ? 1 : -1).slice(0, 150);
   return volver('mas') + `<ul class="lista">${todos.map(r => {
@@ -1380,7 +1550,7 @@ function vAlta() {
    <label>Sector *</label><input id="a_sector" list="dl_sec">${dl('dl_sec', 'sector')}
    <label>Ubicación</label><input id="a_ubic" placeholder="Ej. pasillo frente a ascensor">
    <div id="a_ext">
-   <div class="fila"><div><label>N° de cilindro</label><input id="a_serie" inputmode="numeric"></div><div><label>Tipo</label><select id="a_ag">${AGENTES.map(a => `<option>${a}</option>`).join('')}</select></div></div>
+   <div class="fila"><div><label>N° de extintor</label><input id="a_serie" inputmode="numeric"></div><div><label>Tipo</label><select id="a_ag">${AGENTES.map(a => `<option>${a}</option>`).join('')}</select></div></div>
    <div class="fila"><div><label>Clase</label><input id="a_clase" placeholder="ABC"></div><div><label>Capacidad</label><input id="a_cap" placeholder="10"></div></div>
    <div class="fila"><div><label>Venc. carga</label><input id="a_vc" type="month"></div><div><label>Venc. PH</label><input id="a_vp" type="month"></div></div>
    <div class="fila"><div><label>Año fabricación</label><input id="a_fab" inputmode="numeric"></div><div><label>Vida útil (año)</label><input id="a_vida" inputmode="numeric"></div></div>
@@ -1429,7 +1599,7 @@ function imprimirEtiquetas() {
   l.sort(ordenId);
   if (!l.length) return toast('No hay equipos para imprimir');
   const hojas = []; for (let i = 0; i < l.length; i += 21) hojas.push(l.slice(i, i + 21));
-  $('#print').innerHTML = hojas.map(h => `<div class="etis pag">${h.map(e => `<div class="eti">${svgQR(urlQR(e))}<div><small>${esc((e.equipo || 'Extintor').toUpperCase())} · PUESTO</small><b>N° ${esc(e.id)}</b><small>${esc(e.sector)}</small><small>${esc(e.ubicacion)}</small><small><b>Escaneá para ver cómo usarlo</b></small></div></div>`).join('')}</div>`).join('');
+  $('#print').innerHTML = hojas.map(h => `<div class="etis pag">${h.map(e => `<div class="eti">${svgQR(urlQR(e))}<div><small>${esc((e.equipo || 'Extintor').toUpperCase())} · PUESTO</small><b>${esc(puestoTxt(e))}</b><small>${esc(e.sector)}</small><small>${esc(e.ubicacion)}</small><small><b>Escaneá para ver cómo usarlo</b></small></div></div>`).join('')}</div>`).join('');
   setTimeout(() => window.print(), 300);
 }
 
@@ -1478,7 +1648,7 @@ function imprimirInforme() {
 const enEdicion = () => S.vista === 'form';
 document.addEventListener('click', async ev => {
   if (S.vista === 'plano' && ev.target.closest('#pvi')) { if (S.sinClick && Date.now() - S.sinClick < 400) return; clickPlano(ev); return; }
-  const t = ev.target.closest('[data-act],[data-nav],[data-go],[data-sector],[data-ext],[data-item],[data-sub],[data-nc],[data-dup],[data-reint],[data-desc],[data-feq],[data-plano],[data-zoom],[data-audit],[data-zona],[data-adm],[data-usr],[data-ron],[data-tarea],[data-cfg],[data-fplano],[data-pinsel],[data-relevar],[data-farea],[data-mes],[data-pk],[data-zsel]');
+  const t = ev.target.closest('[data-act],[data-nav],[data-go],[data-sector],[data-ext],[data-item],[data-sub],[data-nc],[data-dup],[data-reint],[data-desc],[data-feq],[data-plano],[data-zoom],[data-audit],[data-zona],[data-adm],[data-usr],[data-ron],[data-tarea],[data-cfg],[data-fplano],[data-pinsel],[data-relevar],[data-farea],[data-mes],[data-pk],[data-zsel],[data-cil],[data-prov]');
   if (!t) return;
   if (t.dataset.plano) { S.planoSel = t.dataset.plano; S.zoom = 1; S.foco = null; S.ubicar = null; S.zona = null; S.pinSel = null; render(); return; }
   if (t.dataset.zona !== undefined) { if (S.zona === t.dataset.zona) { S.zona = null; S.zoom = 1; render(); } else elegirZona(t.dataset.zona); return; }
@@ -1487,6 +1657,8 @@ document.addEventListener('click', async ev => {
   if (t.dataset.pinsel) { enfocarEquipo(t.dataset.pinsel); return; }
   if (t.dataset.nav) { if (enEdicion() && !confirm('¿Salir sin guardar el relevamiento?')) return; S.F = null; S.vista = t.dataset.nav; if (t.dataset.nav === 'relevar') { S.sector = null; S.q = ''; } render(); scrollTo(0, 0); return; }
   if (t.dataset.go) { S.vista = t.dataset.go; render(); scrollTo(0, 0); return; }
+  if (t.dataset.cil) { abrirCilindro(t.dataset.cil); return; }
+  if (t.dataset.prov !== undefined) { S.provSel = t.dataset.prov; S.vista = 'provEdit'; render(); scrollTo(0, 0); return; }
   if (t.dataset.relevar) { S.ficha = t.dataset.relevar; abrirFormulario(t.dataset.relevar); return; }
   if (t.dataset.farea) { S.fArea = t.dataset.farea; render(); return; }
   if (t.dataset.mes !== undefined) { S.mesVenc = t.dataset.mes; render(); return; }
@@ -1549,7 +1721,24 @@ document.addEventListener('click', async ev => {
     case 'generarMuestra': try { t.disabled = true; const r = await api('generarMuestra', { porcentaje: Number($('#cc_pct').value) || 10, todos: $('#cc_quien').value === 'todos' }); toast(r.generadas ? `Se eligieron ${r.generadas} de ${r.candidatos} puestos para controlar` : 'No hay puestos relevados para muestrear todavía', 4000); await sincronizar(true); } catch (e) { toast(e.message || 'Necesita conexión', 4000); t.disabled = false; } break;
     case 'imprimirInd': imprimirIndicadores(); break;
     case 'relevarPublico': { const id = S.publico.id; S.publico = null; S.ficha = id; render(); abrirFormulario(id, true); break; }
-    case 'cerrarPublico': S.publico = null; render(); break;
+    case 'cerrarPublico': S.publico = null; S.repOk = null; S.repForm = false; render(); break;
+    case 'abrirReporte': S.repForm = true; render(); break;
+    case 'cancelarReporte': S.repForm = false; render(); break;
+    case 'enviarReporte': await enviarReporte(t); break;
+    case 'buscarCil': { const v = $('#cil_q').value.trim(); if (v) abrirCilindro(v); break; }
+    case 'recargarCil': S.cils = null; render(); break;
+    case 'guardarProv': {
+      const serie = $('#pv_serie').value.trim(); if (!serie) return toast('Falta el N° de extintor');
+      if (!S.provSel && (S.provisorios || []).some(x => normSerie(x.serie) === normSerie(serie))) return toast('Ese N° ya está en el stock: tocalo en la lista para editarlo', 4000);
+      const ant = (S.provisorios || []).find(x => normSerie(x.serie) === normSerie(serie)) || {};
+      await encolar({ tipo: 'provisorio', serie, agente: $('#pv_ag').value, capacidad: $('#pv_cap').value.trim(), estado: $('#pv_est').value, puesto: $('#pv_est').value === 'En uso' ? ant.puesto || '' : '', guardado: $('#pv_guar').value.trim(), vencCarga: finMes($('#pv_vc').value), vencPH: finMes($('#pv_vp').value), notas: $('#pv_notas').value.trim() }, 'Provisorio guardado');
+      S.vista = 'prov'; render(); break;
+    }
+    case 'abrirCierre': abrirCierre(); break;
+    case 'volverCierre': S.cierre = null; S.vista = 'relevar'; render(); break;
+    case 'cierreHuella': leerCierre(); try { S.cierre.huella = await confirmarConHuella(); S.cierre.firma = ''; render(); toast('Huella confirmada ✓'); } catch (e) { toast(e.name === 'NotAllowedError' ? 'Se canceló la huella. Podés firmar en pantalla.' : 'No se pudo usar la huella: ' + (e.message || e.name) + '. Firmá en pantalla.', 5000); } break;
+    case 'borrarFirma': { leerCierre(); S.cierre[t.dataset.f] = ''; render(); break; }
+    case 'guardarCierre': await guardarCierre(t); break;
     case 'verPlano': { const e = buscarEq(S.ficha); S.planoSel = planoDe(e); S.zona = zonaDe(e, S.planoSel); S.foco = null; S.pinSel = String(e.id); S.plAmp = false; S.vista = 'plano'; render(); scrollTo(0, 0); if (!posiciones(S.planoSel).has(String(e.id))) toast('Este puesto todavía no tiene ubicación en el plano' + (esSup() ? ': usá "Ubicar"' : ''), 4000); break; }
     case 'zonaFuera': S.zona = null; S.zoom = 1; S.pinSel = null; render(); break;
     case 'cerrarPin': S.pinSel = null; { const y = scrollY; render(); scrollTo(0, y); } break;
